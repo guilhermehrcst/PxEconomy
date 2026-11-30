@@ -1,6 +1,7 @@
 import { COMPANIES, SYMBOLS, INITIAL, STORAGE_KEY, isInt, validSymbol, replay, usable, calculateValuation } from './paper-core.js';
 import { fetchB3List, fetchPaperQuotes, fetchMacroSeries, fetchCrypto } from './market-data.js';
-import { renderPriceChart, renderSparkline, renderMacroChart } from './charts.js';
+import { renderSparkline, renderMacroChart } from './charts.js';
+import { renderFinancialChart } from './financial-chart.js';
 import { ARTICLES } from './learning.js';
 import { initWidgets } from './widgets.js';
 
@@ -27,7 +28,7 @@ const displayName=item=>FRIENDLY_NAMES[item.symbol]||item.name||item.symbol;
 const PAGE_SIZE = 15;
 const state = {
   b3:[], crypto:[], quotes:new Map(), macro:new Map(),
-  chartSymbol:'PETR4', chartPeriod:'3mo', chartMode:'area', movingAverage:false,
+  chartSymbol:'PETR4', chartPeriod:'3mo', chartMode:'candles', movingAverage:false, slowAverage:false, volume:true,
   filter:'all', sector:'', sortKey:'volume', sortDirection:-1, page:0,
   watchlist:new Set(), orders:[], portfolio:null, storageOK:false, storageError:'',
   tradeBusy:false, refreshBusy:false, refreshAt:0,
@@ -38,7 +39,7 @@ const state = {
     macro:{label:'Economia · Banco Central',status:'loading',url:'https://dadosabertos.bcb.gov.br/'}
   }
 };
-let toastTimer, confirmCallback, lastFilteredStocks=[];
+let toastTimer, confirmCallback, lastFilteredStocks=[], mainChartController=null;
 const smallCharts = new Map();
 
 function el(tag, className, text) {
@@ -200,19 +201,45 @@ async function submitTrade(event) {
 }
 function openPaper(symbol) {if(!validSymbol(symbol))return;for(const dialog of $$('dialog[open]'))dialog.close();$('trade-symbol').value=symbol;updateTrade();location.hash='portfolio';$('trade-qty').focus({preventScroll:true});}
 
-function renderChart() {
+function renderChartReadout(data) {
+  $('chart-readout-date').textContent=data?.time?onlyDate.format(data.time):'Aguardando histórico';
+  for(const [id,key] of [['chart-open','open'],['chart-high','high'],['chart-low','low'],['chart-close','close']]) $(id).textContent=number(data?.[key]);
+  setChange('chart-readout-change',data?.change);
+  $('chart-volume-value').textContent=finite(data?.volume)?short(data.volume):'—';
+  $('chart-volume-value').title=finite(data?.volume)?integer.format(data.volume):'Volume indisponível';
+  $('chart-average-value').textContent=number(data?.average20);
+  $('chart-slow-value').textContent=number(data?.average50);
+}
+function clearChartPreset() {for(const button of $$('[data-period]'))button.setAttribute('aria-pressed','false');}
+function renderChart({preserveView=false}={}) {
+  const visibleRange=preserveView?mainChartController?.getVisibleRange?.():null;
+  mainChartController?.dispose();mainChartController=null;
   const q=state.quotes.get(state.chartSymbol),asset=paperAsset(state.chartSymbol),logoHost=$('chart-logo');logoHost.replaceWith(Object.assign(logo(asset,'large'),{id:'chart-logo'}));
   $('chart-name').textContent=COMPANIES[state.chartSymbol];$('chart-price').textContent=q?number(q.price/100):'—';setChange('chart-change',q?.change);$('chart-symbol').value=state.chartSymbol;
-  $('chart-time').textContent=q?`Cotação de ${fullDateTime.format(q.at)} · brapi${usable(q)?'':' · indisponível para simular'}`:'Cotação indisponível · consulte novamente nas fontes.';
-  let series=q?.history||[],ohlc=q?.ohlc||[];
-  if(state.chartPeriod==='1mo'&&series.length){const cutoff=series.at(-1)[0]-31*86400000;series=series.filter(p=>p[0]>=cutoff);ohlc=ohlc.filter(p=>p.time>=cutoff);}
-  $('chart-caption').textContent=`${series.length} fechamentos · ${state.chartPeriod==='1mo'?'1 mês':'3 meses'}`;
-  if(ohlc.length<2)state.chartMode='area';
-  $('chart-candles').disabled=ohlc.length<2;
-  renderPriceChart($('main-chart'),{series:series.map(([t,p])=>[t,p/100]),ohlc,mode:state.chartMode,currency:'BRL',symbol:state.chartSymbol,movingAverage:state.movingAverage,averageSeries:(q?.history||[]).map(([t,p])=>[t,p/100])});
-  for(const button of $$('[data-period]'))button.setAttribute('aria-pressed',String(button.dataset.period===state.chartPeriod));
-  for(const mode of ['area','candles']){$(`chart-${mode}`).setAttribute('aria-pressed',String(mode===state.chartMode));$(`chart-${mode}`).classList.toggle('active',mode===state.chartMode);}
-  $('toggle-average').setAttribute('aria-pressed',String(state.movingAverage));
+  $('chart-time').textContent=q?`Cotação de ${fullDateTime.format(q.at)} · brapi · pode haver atraso${usable(q)?'':' · indisponível para simular'}`:'Cotação indisponível · consulte novamente nas fontes.';
+  const series=(q?.history||[]).map(([t,p])=>[t,p/100]),ohlc=q?.ohlc||[],hasCandles=ohlc.length>1,hasVolume=ohlc.some(p=>finite(p.volume)&&p.volume>=0);
+  const mode=state.chartMode==='candles'&&!hasCandles&&q?'area':state.chartMode;
+  const movingAverage=state.movingAverage&&series.length>=20,slowAverage=state.slowAverage&&series.length>=50,volume=state.volume&&hasVolume;
+  $('chart-caption').textContent=series.length?`${series.length} observações diárias`:'Histórico indisponível';
+  function syncChartControls(status) {
+    const ready=status==='ready';
+    $('chart-candles').disabled=!ready||!hasCandles;
+    $('chart-line').disabled=!ready||series.length<2;$('chart-area').disabled=!ready||series.length<2;
+    $('toggle-average').disabled=!ready||series.length<20;$('toggle-slow-average').disabled=!ready||series.length<50;$('toggle-volume').disabled=!ready||!hasVolume;
+    for(const button of $$('[data-period]'))button.disabled=!ready||series.length<2;
+    for(const id of ['chart-zoom-in','chart-zoom-out','chart-fit','chart-latest'])$(id).disabled=!ready||series.length<2;
+    for(const [id,active] of [['toggle-average',movingAverage],['toggle-slow-average',slowAverage],['toggle-volume',volume]])$(id).setAttribute('aria-pressed',String(ready&&active));
+    $('chart-volume-readout').hidden=!ready||!volume;$('chart-average-readout').hidden=!ready||!movingAverage;$('chart-slow-readout').hidden=!ready||!slowAverage;
+  }
+  try {
+    mainChartController=renderFinancialChart($('main-chart'),{series,ohlc,mode,currency:'BRL',symbol:state.chartSymbol,period:state.chartPeriod,movingAverage,slowAverage,volume,visibleRange,onReadout:renderChartReadout,onViewportChange:clearChartPreset,onStateChange:syncChartControls});
+  } catch {
+    const message=el('div','financial-chart-empty');message.setAttribute('role','status');message.append(el('strong','','Gráfico indisponível'),el('p','','Não foi possível iniciar o gráfico. Os preços e sua carteira continuam disponíveis nos demais painéis.'));
+    $('main-chart').replaceChildren(message);$('main-chart').dataset.chartState='error';renderChartReadout(null);
+  }
+  syncChartControls($('main-chart').dataset.chartState);
+  for(const button of $$('[data-period]'))button.setAttribute('aria-pressed',String(!preserveView&&button.dataset.period===state.chartPeriod));
+  for(const candidate of ['area','candles','line']){$(`chart-${candidate}`).setAttribute('aria-pressed',String(candidate===mode));$(`chart-${candidate}`).classList.toggle('active',candidate===mode);}
   renderAveragePreview();
 }
 function openSymbol(symbol) {
@@ -406,8 +433,11 @@ function bindUI() {
   $('refresh-all').addEventListener('click',()=>refreshAll(true));$('refresh-quotes').addEventListener('click',()=>refreshQuotes(true));$('refresh-macro').addEventListener('click',()=>refreshMacro(true));
   $('chart-symbol').addEventListener('change',()=>{state.chartSymbol=$('chart-symbol').value;renderChart();});
   for(const button of $$('[data-period]'))button.addEventListener('click',()=>{state.chartPeriod=button.dataset.period;renderChart();});
-  for(const mode of ['area','candles'])$(`chart-${mode}`).addEventListener('click',()=>{state.chartMode=mode;renderChart();});
-  $('toggle-average').addEventListener('click',()=>{state.movingAverage=!state.movingAverage;renderChart();});
+  for(const mode of ['area','candles','line'])$(`chart-${mode}`).addEventListener('click',()=>{state.chartMode=mode;renderChart({preserveView:true});});
+  $('toggle-average').addEventListener('click',()=>{state.movingAverage=!state.movingAverage;renderChart({preserveView:true});});
+  $('toggle-slow-average').addEventListener('click',()=>{state.slowAverage=!state.slowAverage;renderChart({preserveView:true});});
+  $('toggle-volume').addEventListener('click',()=>{state.volume=!state.volume;renderChart({preserveView:true});});
+  for(const [id,method] of [['chart-zoom-in','zoomIn'],['chart-zoom-out','zoomOut'],['chart-fit','fitContent'],['chart-latest','scrollToLatest']])$(id).addEventListener('click',()=>{mainChartController?.[method]?.();clearChartPreset();});
   $('expand-chart').addEventListener('click',()=>{$('chart-dialog-body').append($('chart-card'));showDialog('chart-dialog');});
   $('close-expanded-chart').addEventListener('click',()=>$('chart-dialog').close());$('chart-dialog').addEventListener('close',()=>{$('chart-home').append($('chart-card'));$('expand-chart').focus({preventScroll:true});});
   $('open-averages').addEventListener('click',()=>{state.movingAverage=true;renderChart();location.hash='mercado';});

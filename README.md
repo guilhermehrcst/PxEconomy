@@ -4,19 +4,31 @@ Um laboratório de código aberto para explorar mercados, estudar investimentos 
 
 **[Abrir o PxEconomy](https://guilhermehrcst.github.io/PxEconomy/)**
 
-## v0.3 — Mercados e simulação
+## v0.4 — Gráficos financeiros e simulação
 
-A aplicação reúne dados públicos, gráficos próprios e uma carteira virtual de **R$ 100.000**. Funciona no navegador, com HTML, CSS e módulos JavaScript, sem etapa de build, servidor de aplicação ou credenciais de API.
+A aplicação reúne dados públicos, gráficos financeiros interativos e uma carteira virtual de **R$ 100.000**. Funciona no navegador, com HTML, CSS e módulos JavaScript, sem etapa de build, servidor de aplicação ou credenciais de API.
 
 - Visão geral do mercado, busca global, detalhes de ativos e lista de favoritos.
 - Rastreador de ações brasileiras com pesquisa, filtros por setor, ordenação, paginação e exportação CSV.
-- Gráficos de fechamentos e candles, períodos de um ou três meses e média móvel de 20 observações, conforme o histórico disponível.
+- Gráfico principal em candles, área ou linha, com zoom, deslocamento, volume em painel separado e médias móveis de 20 e 50 observações, conforme os dados disponíveis.
 - Painéis de criptomoedas, dólar, Selic e IPCA, com identificação das fontes e datas.
 - Notícias, mercados globais e calendário econômico incorporados por widgets oficiais do TradingView.
 - Compra e venda simuladas, custo médio, posições, resultado realizado e não realizado, histórico e cópia da carteira em JSON.
 - Calculadoras educacionais de valor intrínseco e juros compostos, além de artigos e diagramas conceituais próprios.
 
 O projeto não conecta contas de corretora, recebe depósitos ou executa ordens reais. A abrangência atual está descrita abaixo; pesquisa quantitativa e agentes de IA continuam como possibilidades futuras.
+
+### O gráfico principal
+
+O gráfico utiliza **TradingView Lightweight Charts™ 5.3.0**, incluído localmente como módulo standalone. A biblioteca desenha os dados fornecidos pela aplicação; ela não inclui uma fonte de cotações. Os minigráficos e painéis macroeconômicos continuam usando os componentes SVG próprios do projeto.
+
+As visualizações de candles, área e linha compartilham os fechamentos fornecidos pela brapi. A legenda mostra data, preços OHLC e volume quando esses campos existem. O volume usa um painel próprio, sem preencher observações ausentes com valores artificiais. MM20 e MM50 são calculadas sobre o histórico disponível; uma média só começa quando existe a quantidade necessária de observações anteriores.
+
+O usuário pode ampliar ou reduzir a escala, deslocar a janela e consultar pontos por teclado, além de usar os controles da interface. O histórico é **diário, limitado à consulta de até três meses da API**. Não há candles intradiários, carregamento infinito do passado ou assinatura de preços em tempo real. Ampliar o gráfico não cria observações além das recebidas.
+
+Com o gráfico em foco, `←` e `→` percorrem as observações; `Home` e `End` levam à primeira e à última. `+` e `−` alteram o zoom, `0` ajusta todo o histórico disponível e `Escape` limpa o cursor selecionado. Os recortes de um e três meses ajustam a janela visível; o histórico recebido continua disponível para calcular corretamente o início das médias móveis.
+
+A distribuição preserva as licenças, o NOTICE original e a atribuição pública da biblioteca. Consulte [Avisos de software de terceiros](docs/THIRD_PARTY_NOTICES.md) para origem, versão e arquivos de licença.
 
 ## Executar localmente
 
@@ -36,7 +48,7 @@ Com Node.js 20 ou superior:
 npm test
 ```
 
-Os testes usam `node:test`, sem dependências de terceiros. A suíte atual possui **21 testes**, cobrindo contabilidade, compatibilidade de registros, expiração de cotações, parsers de dados, unidades monetárias, cache, concorrência de consultas e falhas de fornecedores.
+Os testes usam `node:test`, sem instalação de dependências de terceiros. A suíte atual tem **30 testes**, cobrindo contabilidade, compatibilidade de registros, expiração de cotações, parsers de dados, unidades monetárias, cache, concorrência de consultas e preparação de séries para os gráficos.
 
 ### GitHub Pages
 
@@ -104,17 +116,25 @@ A exportação CSV do rastreador neutraliza prefixos de fórmulas em campos text
 | [docs/index.html](docs/index.html) | Estrutura da página, formulários, diálogos e ícones SVG. |
 | [docs/styles.css](docs/styles.css) | Tipografia, componentes e adaptação a diferentes larguras de tela. |
 | [docs/app.js](docs/app.js) | Estado da interface, busca, filtros, favoritos, armazenamento e fluxos do simulador. |
-| [docs/charts.js](docs/charts.js) | Gráficos SVG de área, candles, barras e minigráficos, com interação e limpeza de observadores. |
+| [docs/financial-chart.js](docs/financial-chart.js) | Integração do gráfico principal com Lightweight Charts, séries, painéis e controles de interação. |
+| [docs/chart-data.js](docs/chart-data.js) | Preparação e validação das séries, volumes e médias móveis do gráfico principal. |
+| [docs/charts.js](docs/charts.js) | Minigráficos e painéis macroeconômicos em SVG, com interação e limpeza de observadores. |
 | [docs/market-data.js](docs/market-data.js) | Adaptadores de fontes, validação de respostas, cache, timeout e coordenação de requisições. |
 | [docs/paper-core.js](docs/paper-core.js) | Contabilidade pura, validação de ordens e cotações e cálculo de valor intrínseco. |
 | [docs/widgets.js](docs/widgets.js) | Configuração e carregamento dos três widgets oficiais do TradingView. |
 | [docs/learning.js](docs/learning.js) | Artigos educacionais, referências e diagramas SVG próprios. |
 | [docs/favicon.svg](docs/favicon.svg) | Identidade visual do projeto no navegador. |
-| [tests/](tests/) | Testes automatizados do core e dos adaptadores de dados. |
+| [docs/vendor/](docs/vendor/) | Módulo standalone fixado em uma versão e textos originais das licenças e avisos. |
+| [docs/THIRD_PARTY_NOTICES.md](docs/THIRD_PARTY_NOTICES.md) | Origem, atribuição e licenciamento da biblioteca e de seus componentes incorporados. |
+| [tests/](tests/) | Testes automatizados do core, dos adaptadores e da preparação dos dados de gráficos. |
 
-## Validação da v0.3
+## Validação
 
-A suíte automatizada foi executada com 21 testes aprovados. Na verificação funcional em Chrome, as quatro integrações próprias responderam: 200 ações no rastreador, quatro cotações para o simulador, seis criptomoedas e três séries macroeconômicas. Foram exercitadas compra, venda parcial e rejeição de venda acima da posição disponível.
+A suíte da v0.4 foi executada com **30 testes aprovados**, incluindo nove casos para datas UTC, deduplicação, integridade de OHLC, volume ausente ou igual a zero, MM20/MM50, ausência de uso de dados futuros nas médias e preservação do histórico ao selecionar a janela de um mês. Essa suíte verifica a lógica de dados; não substitui a avaliação visual e de interação do gráfico no navegador.
+
+Na revisão da v0.4 em Chrome, foram verificados candles, área e linha, MM20/MM50, painel de volume, controles de zoom, atalhos de teclado e expansão do gráfico. As larguras de 360, 390 e 820 px foram conferidas em uma prévia responsiva, além do desktop; o gráfico e seus controles se ajustaram sem rolagem horizontal da página. Um cenário de Canvas indisponível confirmou a mensagem de compatibilidade e a desativação dos controles do gráfico.
+
+Na verificação funcional da v0.3 em Chrome, as quatro integrações próprias responderam: 200 ações no rastreador, quatro cotações para o simulador, seis criptomoedas e três séries macroeconômicas. Foram exercitadas compra, venda parcial e rejeição de venda acima da posição disponível. A v0.4 mantém os mesmos adaptadores e o mesmo formato de carteira; a migração concentra-se no gráfico principal.
 
 Essa verificação registra o comportamento observado durante o desenvolvimento. Os números de registros e a disponibilidade futura dependem das fontes; não são uma garantia de serviço.
 
@@ -133,5 +153,7 @@ Esses itens são caminhos de desenvolvimento, não funcionalidades já disponív
 ## Licença
 
 O código do projeto está sob a **Apache License 2.0**. Consulte [LICENSE](LICENSE).
+
+TradingView Lightweight Charts é distribuído sob Apache-2.0, com atribuição preservada; fancy-canvas usa MIT e os trechos declarados de tslib usam 0BSD. Os textos originais e suas versões estão em [docs/THIRD_PARTY_NOTICES.md](docs/THIRD_PARTY_NOTICES.md).
 
 A licença não concede direitos sobre dados de mercado, logos de empresas, notícias ou conteúdo de terceiros. Esses materiais seguem os termos e atribuições de seus respectivos fornecedores. O PxEconomy é um projeto independente, sem afiliação com brapi, CoinGecko, Banco Central ou TradingView.
