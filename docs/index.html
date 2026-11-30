@@ -31,6 +31,11 @@ aside footer{margin-top:auto;padding:17px 12px 0;border-top:1px solid #252d36;co
 nav a:hover .nav-symbol{color:var(--text)}
 nav a[aria-current="location"] .nav-symbol{color:var(--green)}
 @media(max-width:720px){.nav-symbol{width:20px;height:20px;flex-basis:20px}nav a{gap:8px}}
+
+.quote-heading{margin-top:18px}.quote-heading strong{font-size:28px;letter-spacing:-.9px}.quote-heading p{font-size:12px}
+.market-controls{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:14px}.source-note{font-size:12px;color:var(--muted);line-height:1.55;margin-top:10px}.source-note a{text-underline-offset:3px}
+.trade-layout{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px}.trade-box{padding:16px;border:1px solid var(--line);border-radius:10px;background:#101820;min-width:0}.trade-box select{width:100%;min-width:0}.order-estimate{display:flex;flex-direction:column;justify-content:center;gap:4px}.order-estimate strong{font-size:20px}.subhead{margin-top:22px}.danger-button{color:#ff9c9c;border-color:#654049}button:disabled{opacity:.55;cursor:not-allowed}
+@media(max-width:800px){.trade-layout{grid-template-columns:1fr}}#portfolio,#valuation,#arena{scroll-margin-top:20px}
 </style>
 </head>
 <body>
@@ -39,32 +44,61 @@ nav a[aria-current="location"] .nav-symbol{color:var(--green)}
 <a class="brand" href="#dashboard" aria-label="PxEconomy — visão geral"><span class="brand-prefix">Px</span>Economy<span class="brand-sub">Research Lab</span></a>
 <nav aria-label="Navegação principal">
 <div class="nav-group"><span class="nav-label">Explorar</span><a href="#dashboard" aria-current="location"><svg class="nav-symbol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3.5 4.5h17v15h-17zM3.5 8h17"/><path d="M7 16v-3m5 3v-5m5 5v-2"/><circle cx="6" cy="6.25" r=".65" fill="currentColor" stroke="none"/></svg><span class="nav-text">Visão geral</span></a><a href="#mercado"><svg class="nav-symbol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3.5 19.5h17M7 5v3m0 6v3m5-14v5m0 6v3m5-11v3m0 6v4"/><rect x="5.25" y="8" width="3.5" height="6" rx=".6"/><rect x="10.25" y="8" width="3.5" height="6" rx=".6" fill="currentColor" fill-opacity=".22"/><rect x="15.25" y="9" width="3.5" height="6" rx=".6"/></svg><span class="nav-text">Mercado</span></a></div>
-<div class="nav-group"><span class="nav-label">Laboratório</span><a href="#screener"><svg class="nav-symbol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 5h16l-5.5 6.5v4.2l-5 3.3v-7.5zM7 8h10M10 12h4"/><path d="M17.5 16.5h3m-1.5-1.5v3"/></svg><span class="nav-text">Screener</span></a><a href="#valuation"><svg class="nav-symbol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3.5 20.5 12 12 20.5 3.5 12zM3.5 12h5m7 0h5M12 3.5v5m0 7v5"/><circle cx="12" cy="12" r="2.8" fill="currentColor" fill-opacity=".2"/><circle cx="12" cy="12" r=".8" fill="currentColor" stroke="none"/></svg><span class="nav-text">Valuation</span></a><a href="#arena"><svg class="nav-symbol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 4v4l6 4-6 4v4M18 4v4l-6 4 6 4v4"/><rect x="3.5" y="2.5" width="5" height="4" rx="1"/><rect x="15.5" y="2.5" width="5" height="4" rx="1"/><rect x="3.5" y="17.5" width="5" height="4" rx="1"/><rect x="15.5" y="17.5" width="5" height="4" rx="1"/><circle cx="12" cy="12" r="2.3" fill="currentColor" stroke="none"/></svg><span class="nav-text">AI Arena</span></a></div>
+<div class="nav-group"><span class="nav-label">Carteira</span><a href="#portfolio"><svg class="nav-symbol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 7h16v13H4zM8 7V4h8v3M4 12h16M9 15h6"/><path d="M11 12v2h2v-2"/></svg><span class="nav-text">Minha carteira</span></a></div><div class="nav-group"><span class="nav-label">Laboratório</span><a href="#screener"><svg class="nav-symbol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 5h16l-5.5 6.5v4.2l-5 3.3v-7.5zM7 8h10M10 12h4"/><path d="M17.5 16.5h3m-1.5-1.5v3"/></svg><span class="nav-text">Screener</span></a><a href="#valuation"><svg class="nav-symbol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3.5 20.5 12 12 20.5 3.5 12zM3.5 12h5m7 0h5M12 3.5v5m0 7v5"/><circle cx="12" cy="12" r="2.8" fill="currentColor" fill-opacity=".2"/><circle cx="12" cy="12" r=".8" fill="currentColor" stroke="none"/></svg><span class="nav-text">Valuation</span></a><a href="#arena"><svg class="nav-symbol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 4v4l6 4-6 4v4M18 4v4l-6 4 6 4v4"/><rect x="3.5" y="2.5" width="5" height="4" rx="1"/><rect x="15.5" y="2.5" width="5" height="4" rx="1"/><rect x="3.5" y="17.5" width="5" height="4" rx="1"/><rect x="15.5" y="17.5" width="5" height="4" rx="1"/><circle cx="12" cy="12" r="2.3" fill="currentColor" stroke="none"/></svg><span class="nav-text">AI Arena</span></a></div>
 <div class="nav-group"><span class="nav-label">Projeto</span><a href="#sobre"><svg class="nav-symbol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 5.5C8.8 3.5 6.2 3.5 3.5 4.5v13c3-1 5.8-.5 8.5 1.5 2.7-2 5.5-2.5 8.5-1.5v-13c-2.7-1-5.3-1-8.5 1zM12 5.5V19M6.5 8l2.5.7M6.5 11l2.5.7M15 8.7l2.5-.7M15 11.7l2.5-.7"/></svg><span class="nav-text">Sobre</span></a></div>
 </nav>
-<footer><span class="side-status">Versão experimental</span>v0.1 · Dados simulados<br><a class="side-link" href="https://github.com/guilhermehrcst/PxEconomy">Código aberto</a></footer>
+<footer><span class="side-status">Versão experimental</span>v0.2 · Capital virtual<br><a class="side-link" href="https://github.com/guilhermehrcst/PxEconomy">Código aberto</a></footer>
 </aside>
 <main id="dashboard">
-<header><div><h1>Visão geral</h1><p>Inteligência financeira, pesquisa e experimentação.</p></div><span class="tag">Laboratório · v0.1</span></header>
-<div class="notice" role="note">Ambiente demonstrativo. Todos os preços, empresas, índices, indicadores e carteiras exibidos são fictícios. Não são recomendações de investimento.</div>
+<header><div><h1>Visão geral</h1><p>Mercado real. Capital virtual. Pesquisa aberta.</p></div><span class="tag">Paper trading · v0.2</span></header>
+<div class="notice" role="note">Simulação educacional com R$ 100 mil fictícios. As cotações são consultadas diretamente nas fontes e podem estar atrasadas. Nenhuma ordem real será enviada.</div>
 <div class="grid metrics">
-<div class="card metric"><small>Carteira de referência</small><strong>R$ 100.000</strong><small>Capital virtual inicial</small></div>
-<div class="card metric"><small>Universo de pesquisa</small><strong>5 ativos</strong><small>Empresas fictícias</small></div>
-<div class="card metric"><small>Índice sintético</small><strong id="index-value">106,40</strong><small id="index-return" class="up">+6,40% no período</small></div>
-<div class="card metric"><small>Agentes de IA</small><strong>Em projeto</strong><small>Nenhum modelo conectado</small></div>
+<div class="card metric"><small>Patrimônio virtual</small><strong id="equity">R$ 100.000,00</strong><small id="equity-note">Capital inicial fictício</small></div>
+<div class="card metric"><small>Saldo disponível</small><strong id="cash">R$ 100.000,00</strong><small>Sem depósitos reais</small></div>
+<div class="card metric"><small>Resultado total</small><strong id="total-pnl">R$ 0,00</strong><small id="total-return">0,00%</small></div>
+<div class="card metric"><small>Ativos em carteira</small><strong id="position-count">0</strong><small id="market-state">Aguardando consulta</small></div>
 </div>
 <div class="grid main-grid section" id="mercado">
-<section class="card"><div class="flex"><div><h2>Mercado</h2><p>Índice sintético · base 100</p></div><span class="tag">Dados simulados</span></div>
-<div class="tabs" aria-label="Período simulado"><button type="button" data-period="1m" aria-pressed="true">1 mês</button><button type="button" data-period="3m" aria-pressed="false">3 meses</button><button type="button" data-period="1y" aria-pressed="false">1 ano</button></div>
-<svg id="chart" class="chart" viewBox="0 0 600 235" role="img" aria-label="Gráfico de índice sintético"></svg>
-<p id="chart-caption" aria-live="polite"></p>
+<section class="card">
+<div class="flex"><div><h2>Mercado brasileiro</h2><p>Histórico diário · BRL</p></div><select id="chart-symbol" aria-label="Ativo do gráfico"><option>PETR4</option><option>VALE3</option><option>ITUB4</option><option>MGLU3</option></select></div>
+<div class="flex quote-heading"><div><strong id="chart-price">—</strong><p id="chart-time">Sem cotação</p></div><span id="chart-change" class="muted">—</span></div>
+<div class="tabs" aria-label="Período do gráfico"><button type="button" data-period="1mo" aria-pressed="true">1 mês</button><button type="button" data-period="3mo" aria-pressed="false">3 meses</button></div>
+<svg id="chart" class="chart" viewBox="0 0 600 235" role="img" aria-label="Histórico de preços"></svg>
+<p id="chart-caption" aria-live="polite">Consulte o mercado para carregar os preços.</p>
+<div class="market-controls"><button type="button" class="primary" id="refresh-quotes">Consultar cotações</button><small id="quote-status" role="status">Consulta individual de quatro ações, sem chave de API.</small></div>
+<p class="source-note">Fonte: <a href="https://brapi.dev/" target="_blank" rel="noopener noreferrer">brapi.dev</a>. Ao consultar, você acessa a API diretamente, conforme seus <a href="https://brapi.dev/legal/terms-of-use" target="_blank" rel="noopener noreferrer">termos de uso</a>. Sem atualização automática ou garantia de tempo real.</p>
 </section>
-<section class="card"><h2>Research desk</h2><p>Análise baseada em fundamentos</p><div class="stat"><span>Retorno sobre capital</span><span class="muted">ROIC</span></div><div class="stat"><span>Geração de caixa</span><span class="muted">FCF</span></div><div class="stat"><span>Margem de segurança</span><span class="muted">Valor</span></div><p style="margin-top:16px">Nosso primeiro experimento será avaliar a qualidade e o preço de negócios. O analista de IA ainda não está implementado.</p></section>
+<section class="card"><div class="flex"><div><h2>Macroeconomia</h2><p>Dados oficiais · Banco Central</p></div><button type="button" id="refresh-macro">Consultar</button></div>
+<div class="stat"><div><h3>Meta Selic</h3><small id="selic-date">SGS 432 · % ao ano</small></div><strong id="selic-value">—</strong></div>
+<div class="stat"><div><h3>IPCA mensal</h3><small id="ipca-date">SGS 433 · % no mês</small></div><strong id="ipca-value">—</strong></div>
+<div class="stat"><div><h3>Dólar comercial</h3><small id="usd-date">SGS 1 · venda em R$</small></div><strong id="usd-value">—</strong></div>
+<p class="source-note" id="macro-status" role="status">Indicadores consultados diretamente no <a href="https://dadosabertos.bcb.gov.br/" target="_blank" rel="noopener noreferrer">BCB / SGS</a>.</p>
+</section>
 </div>
 <section class="card section" id="screener">
-<div class="flex"><div><h2>Stock screener</h2><p>Explore o universo de ativos simulados.</p></div><input type="search" id="search" placeholder="Buscar ativo ou setor" aria-label="Buscar ativo ou setor"></div>
-<div class="table-wrap"><table><thead><tr><th>Ativo</th><th>Setor</th><th>Preço</th><th>Variação</th><th>ROIC</th><th>P/L</th></tr></thead><tbody id="assets"></tbody></table></div>
-<p id="search-status" aria-live="polite"></p>
+<div class="flex"><div><h2>Stock screener</h2><p>Universo inicial de quatro ações reais da B3.</p></div><input type="search" id="search" placeholder="Buscar ativo ou empresa" aria-label="Buscar ativo ou empresa"></div>
+<div class="table-wrap"><table><thead><tr><th>Ativo</th><th>Empresa</th><th>Preço</th><th>Variação diária</th><th>P/L</th><th>Horário da fonte</th><th></th></tr></thead><tbody id="assets"></tbody></table></div>
+<p id="search-status" aria-live="polite" class="source-note"></p>
+</section>
+<section class="card section" id="portfolio">
+<div class="flex"><div><h2>Minha carteira</h2><p>Saldo fictício · operações locais · sem alavancagem</p></div><span class="tag">Simulador</span></div>
+<div class="trade-layout">
+<form id="trade-form" class="trade-box">
+<h3>Nova operação simulada</h3>
+<div class="form-grid">
+<label>Ativo<select id="trade-symbol"><option>PETR4</option><option>VALE3</option><option>ITUB4</option><option>MGLU3</option></select></label>
+<label>Operação<select id="trade-side"><option value="buy">Compra</option><option value="sell">Venda</option></select></label>
+<label>Quantidade<input id="trade-qty" type="number" min="1" max="1000000" step="1" value="1" required></label>
+<div class="order-estimate"><small>Valor da operação</small><strong id="trade-total">—</strong><small id="trade-price">Sem cotação válida</small></div>
+</div>
+<button class="primary" type="submit" id="trade-submit" disabled>Simular compra</button>
+<p id="trade-status" class="source-note" role="status">Carregue as cotações antes de operar.</p>
+</form>
+<div class="trade-box"><h3>Resultado da carteira</h3><div class="stat"><span>Valor das posições</span><strong id="positions-value">R$ 0,00</strong></div><div class="stat"><span>Resultado realizado</span><strong id="realized-pnl">R$ 0,00</strong></div><div class="stat"><span>Resultado não realizado</span><strong id="unrealized-pnl">R$ 0,00</strong></div><p class="source-note">Execução simulada ao último preço informado, sem corretagem, spread, impostos, proventos ou ajustes por eventos societários nesta versão.</p></div>
+</div>
+<h3 class="subhead">Posições abertas</h3><div class="table-wrap"><table><thead><tr><th>Ativo</th><th>Quantidade</th><th>Preço médio</th><th>Último preço</th><th>Valor atual</th><th>Resultado</th></tr></thead><tbody id="positions"></tbody></table></div>
+<h3 class="subhead">Histórico de operações</h3><div class="table-wrap"><table><thead><tr><th>Registro local</th><th>Ativo</th><th>Operação</th><th>Quantidade</th><th>Preço</th><th>Total</th><th>Horário da cotação</th></tr></thead><tbody id="orders"></tbody></table></div>
+<div class="flex"><p class="source-note">Carteira armazenada neste navegador. Não há sincronização entre dispositivos. Não use duas abas para operar simultaneamente.</p><button type="button" id="reset-portfolio" class="danger-button">Reiniciar carteira</button></div>
 </section>
 <div class="grid main-grid section">
 <section class="card" id="valuation"><h2>Laboratório de valuation</h2><p>Modelo de perpetuidade de Gordon aplicado ao fluxo de caixa livre ao acionista por ação (FCFE).</p>
@@ -79,24 +113,137 @@ nav a[aria-current="location"] .nav-symbol{color:var(--green)}
 </section>
 <section class="card" id="arena"><h2>AI Arena</h2><p>Experimento futuro · sem agentes em execução.</p><div class="stat"><div><h3>Value Agent</h3><small>Qualidade e valor intrínseco</small></div><span class="muted">—</span></div><div class="stat"><div><h3>Quant Agent</h3><small>Fatores quantitativos</small></div><span class="muted">—</span></div><div class="stat"><div><h3>Macro Agent</h3><small>Regimes econômicos</small></div><span class="muted">—</span></div><p style="margin-top:14px">Futuramente, cada agente terá a mesma carteira inicial, custos de transação e regras de simulação.</p></section>
 </div>
-<section class="card section" id="sobre"><h2>Sobre o PxEconomy</h2><p>Um laboratório experimental de código aberto para economia, inteligência artificial e finanças quantitativas. Sem negociação real, contas de clientes ou conexão com corretoras.</p><p style="margin-top:10px"><a href="https://github.com/guilhermehrcst/PxEconomy">Explorar o repositório ↗</a> · Apache 2.0</p></section>
-<p class="foot">PxEconomy Research Lab · Protótipo educacional v0.1 · Nenhum dado financeiro em tempo real.</p>
+<section class="card section" id="sobre"><h2>Sobre o PxEconomy</h2><p>Um laboratório experimental de código aberto para economia, inteligência artificial e finanças quantitativas. Apenas operações simuladas, sem contas de clientes ou conexão com corretoras. Os dados são consultados diretamente dos fornecedores e não são parte da licença do código.</p><p style="margin-top:10px"><a href="https://github.com/guilhermehrcst/PxEconomy">Explorar o repositório ↗</a> · Apache 2.0</p></section>
+<p class="foot">PxEconomy Research Lab · Protótipo educacional v0.2 · Cotações podem estar atrasadas.</p>
 </main>
 <script>
 "use strict";
 const brl=new Intl.NumberFormat("pt-BR",{style:"currency",currency:"BRL"});
 const num=new Intl.NumberFormat("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2});
-const series={"1m":[100,101.1,100.4,102.2,101.8,104.1,103.5,105.2,104.8,106.4],"3m":[100,98.5,99.8,102.5,101.2,104,105.7,104.2,107.5,109.2],"1y":[100,95.2,98.3,104.5,102.1,108.2,111.8,108.6,115.4,118.3]};
-const assets=[["DEMO-01","Energia",28.74,2.31,15.8,10.2],["DEMO-02","Bancos",41.2,1.08,12.5,9.8],["DEMO-03","Infraestrutura",12.63,-0.76,11.2,14.4],["DEMO-04","Tecnologia",56.9,3.45,21.6,28.5],["DEMO-05","Consumo",19.87,0.92,9.4,17.3]];
+const dateFormat=new Intl.DateTimeFormat("pt-BR",{dateStyle:"short",timeStyle:"short",timeZone:"America/Sao_Paulo"});
+const dayFormat=new Intl.DateTimeFormat("pt-BR",{day:"2-digit",month:"2-digit",timeZone:"UTC"});
+const companies=Object.freeze({PETR4:"Petrobras",VALE3:"Vale",ITUB4:"Itaú Unibanco",MGLU3:"Magazine Luiza"});
+const symbols=Object.keys(companies),INITIAL=10000000,KEY="pxeconomy.paper.v1",MAX_ORDERS=2000,MAX_BALANCE=10000000000000;
+const quotes=new Map(),histories=new Map();
+const money=c=>brl.format(c/100);
+const signed=n=>(n>0?"+":"")+num.format(n)+"%";
+const $=id=>document.getElementById(id);
+function isInt(v,min,max){return Number.isSafeInteger(v)&&v>=min&&v<=max;}
+function validSymbol(s){return typeof s==="string"&&Object.prototype.hasOwnProperty.call(companies,s);}
+function epoch(v){if(typeof v==="number"&&Number.isFinite(v))return v<1e12?v*1000:v;if(typeof v==="string"&&v.trim())return Date.parse(v);return NaN;}
+function priceCents(v){if(typeof v!=="number"||!Number.isFinite(v)||v<=0)return null;const p=Math.round(v*100);return isInt(p,1,100000000)?p:null;}
+function basisPortion(cost,qty,total){return Number((BigInt(cost)*BigInt(qty)+BigInt(Math.floor(total/2)))/BigInt(total));}
+function replay(orders){
+ if(!Array.isArray(orders)||orders.length>MAX_ORDERS)throw Error("Histórico inválido.");
+ let cash=INITIAL,realized=0;const positions=Object.create(null);
+ for(const o of orders){
+  if(!o||!validSymbol(o.symbol)||!["buy","sell"].includes(o.side)||!isInt(o.qty,1,1000000)||!isInt(o.price,1,100000000)||!isInt(o.at,1,8640000000000000)||!isInt(o.quoteAt,1,o.at+300000))throw Error("Operação inválida.");
+  const total=o.qty*o.price;if(!isInt(total,1,MAX_BALANCE))throw Error("Valor inválido.");
+  const p=positions[o.symbol]||{qty:0,cost:0};
+  if(o.side==="buy"){if(total>cash||p.qty+o.qty>1000000)throw Error("Saldo ou limite de posição insuficiente.");cash-=total;p.qty+=o.qty;p.cost+=total;positions[o.symbol]=p;}
+  else{if(o.qty>p.qty)throw Error("Quantidade em carteira insuficiente.");const basis=basisPortion(p.cost,o.qty,p.qty);cash+=total;realized+=total-basis;p.qty-=o.qty;p.cost-=basis;if(p.qty)positions[o.symbol]=p;else delete positions[o.symbol];}
+  if(!isInt(cash,0,MAX_BALANCE)||!Number.isSafeInteger(realized)||!isInt(p.cost,0,MAX_BALANCE))throw Error("Limite da simulação excedido.");
+ }
+ return {cash,positions,realized};
+}
+function parseQuote(symbol,payload,receivedAt){
+ const r=payload?.results?.find(x=>x?.symbol===symbol);
+ const price=priceCents(r?.regularMarketPrice),at=epoch(r?.regularMarketTime);
+ if(!r||r.currency!=="BRL"||price===null||!Number.isFinite(at)||at<=0||at>receivedAt+300000)throw Error("Cotação inválida ou sem horário.");
+ const change=typeof r.regularMarketChangePercent==="number"&&Number.isFinite(r.regularMarketChangePercent)?r.regularMarketChangePercent:null;
+ const pe=typeof r.priceEarnings==="number"&&Number.isFinite(r.priceEarnings)?r.priceEarnings:null;
+ const points=new Map();
+ if(Array.isArray(r.historicalDataPrice))for(const row of r.historicalDataPrice){const t=epoch(row?.date),p=priceCents(row?.close);if(Number.isFinite(t)&&t>0&&t<=receivedAt+300000&&p!==null)points.set(t,p);}
+ return {quote:{symbol,price,at,receivedAt,change,pe},history:[...points.entries()].sort((a,b)=>a[0]-b[0]).slice(-150)};
+}
+function usable(q,now=Date.now()){return !!q&&now-q.receivedAt>=-300000&&now-q.receivedAt<=15*60000&&now-q.at>=-300000&&now-q.at<=7*86400000;}
+let orders=[],storageOK=false,storageError="";
+function loadOrders(){try{const raw=localStorage.getItem(KEY);const data=raw===null?[]:JSON.parse(raw);replay(data);orders=data;storageOK=true;storageError="";}catch(e){storageOK=false;storageError="Carteira local indisponível ou inválida. Nenhuma operação será registrada.";}}
+function commitOrders(next){replay(next);localStorage.setItem(KEY,JSON.stringify(next));orders=next;storageOK=true;storageError="";}
+function row(body,values){const tr=document.createElement("tr");for(const val of values){const td=document.createElement("td");if(val instanceof HTMLElement)td.append(val);else td.textContent=String(val);tr.append(td);}body.append(tr);}
+function emptyRow(body,count,message){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=count;td.textContent=message;td.className="muted";tr.append(td);body.append(tr);}
+function mark(id,value){const el=$(id);el.textContent=money(value);el.className=value>0?"up":value<0?"down":"";}
+function renderPortfolio(){
+ const p=replay(orders);$("cash").textContent=money(p.cash);$("position-count").textContent=Object.keys(p.positions).length;mark("realized-pnl",p.realized);
+ const body=$("positions");body.replaceChildren();let value=0,cost=0,complete=true;
+ for(const [s,pos] of Object.entries(p.positions)){const q=quotes.get(s),valid=usable(q);const current=valid?q.price*pos.qty:null;cost+=pos.cost;if(current===null)complete=false;else value+=current;row(body,[s,pos.qty,brl.format(pos.cost/pos.qty/100),valid?money(q.price):"Indisponível",current===null?"—":money(current),current===null?"—":money(current-pos.cost)]);}
+ if(!Object.keys(p.positions).length)emptyRow(body,6,"Nenhuma posição aberta.");
+ if(complete){$("positions-value").textContent=money(value);mark("unrealized-pnl",value-cost);$("equity").textContent=money(p.cash+value);mark("total-pnl",p.cash+value-INITIAL);$("total-return").textContent=signed((p.cash+value-INITIAL)/INITIAL*100);$("equity-note").textContent="Ao último preço consultado";}
+ else{for(const id of ["positions-value","unrealized-pnl","equity","total-pnl","total-return"])$(id).textContent="—";$("equity-note").textContent="Atualize as cotações das posições";}
+ const history=$("orders");history.replaceChildren();for(const o of [...orders].reverse())row(history,[dateFormat.format(o.at),o.symbol,o.side==="buy"?"Compra":"Venda",o.qty,money(o.price),money(o.qty*o.price),dateFormat.format(o.quoteAt)]);
+ if(!orders.length)emptyRow(history,7,"Nenhuma operação registrada.");
+ $("market-state").textContent=[...quotes.values()].filter(q=>usable(q)).length+" de 4 cotações disponíveis";
+ updateTrade();
+}
+function renderAssets(){
+ const term=$("search").value.trim().toLocaleLowerCase("pt-BR"),body=$("assets");body.replaceChildren();let count=0;
+ for(const s of symbols){if(!(s+" "+companies[s]).toLocaleLowerCase("pt-BR").includes(term))continue;count++;const q=quotes.get(s);const btn=document.createElement("button");btn.type="button";btn.textContent="Simular";btn.disabled=!usable(q)||!storageOK;btn.addEventListener("click",()=>{$("trade-symbol").value=s;updateTrade();location.hash="portfolio";$("trade-qty").focus();});
+ row(body,[s,companies[s],q?money(q.price):"—",q?.change==null?"—":signed(q.change),q?.pe==null?"—":num.format(q.pe),q?dateFormat.format(q.at)+(usable(q)?"":" · desatualizada"):"—",btn]);}
+ if(!count)emptyRow(body,7,"Nenhum ativo encontrado.");$("search-status").textContent=count+" ativo(s). Fonte: brapi.dev; horário de Brasília. P/L conforme disponibilidade da fonte.";
+}
+function updateTrade(){
+ const s=$("trade-symbol").value,side=$("trade-side").value,qty=Number($("trade-qty").value),q=quotes.get(s),b=$("trade-submit");
+ b.textContent=side==="sell"?"Simular venda":"Simular compra";b.disabled=true;$("trade-total").textContent="—";$("trade-price").textContent="Sem cotação válida";
+ if(!storageOK){$("trade-status").textContent=storageError;return;}
+ if(!usable(q)){ $("trade-status").textContent="Consulte uma cotação recente antes de operar.";return;}
+ $("trade-price").textContent=money(q.price)+" por ação · "+dateFormat.format(q.at);
+ if(!isInt(qty,1,1000000)){$("trade-status").textContent="Informe uma quantidade inteira positiva.";return;}
+ $("trade-total").textContent=money(qty*q.price);
+ try{replay([...orders,{symbol:s,side,qty,price:q.price,at:Date.now(),quoteAt:q.at}]);b.disabled=false;$("trade-status").textContent="Operação fictícia; último preço informado pela fonte.";}catch(e){$("trade-status").textContent=e.message;}
+}
+function trade(e){
+ e.preventDefault();loadOrders();if(!storageOK){renderPortfolio();return;}
+ const symbol=$("trade-symbol").value,side=$("trade-side").value,qty=Number($("trade-qty").value),q=quotes.get(symbol),now=Date.now();
+ if(!usable(q,now)){updateTrade();return;}
+ const next=[...orders,{symbol,side,qty,price:q.price,at:now,quoteAt:q.at}];
+ try{commitOrders(next);renderPortfolio();$("trade-status").textContent="Operação simulada registrada.";}catch(err){$("trade-status").textContent="Não foi possível registrar: "+err.message;}
+}
 const svgNS="http://www.w3.org/2000/svg";
 function node(tag,attrs={},text){const el=document.createElementNS(svgNS,tag);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,String(v));if(text!==undefined)el.textContent=text;return el;}
-function draw(period){const v=series[period];const svg=document.getElementById("chart");svg.replaceChildren();const min=Math.floor(Math.min(...v)-2),max=Math.ceil(Math.max(...v)+2);const x=i=>12+i*532/(v.length-1),y=n=>195-(n-min)*175/(max-min);for(let i=0;i<=4;i++){const val=min+(max-min)*i/4;const yy=y(val);svg.append(node("line",{x1:12,x2:544,y1:yy,y2:yy,stroke:"#303a45","stroke-dasharray":"3 5"}),node("text",{x:553,y:yy+4},num.format(val)));}const points=v.map((n,i)=>x(i)+","+y(n)).join(" ");const area="M "+x(0)+" 195 L "+points.replaceAll(" "," L ")+" L "+x(v.length-1)+" 195 Z";const defs=node("defs");const grad=node("linearGradient",{id:"chart-fill",x1:"0",x2:"0",y1:"0",y2:"1"});grad.append(node("stop",{offset:"0%","stop-color":"#36df9c","stop-opacity":".27"}),node("stop",{offset:"100%","stop-color":"#36df9c","stop-opacity":"0"}));defs.append(grad);svg.append(defs,node("path",{d:area,fill:"url(#chart-fill)"}),node("polyline",{points,fill:"none",stroke:"#36df9c","stroke-width":2.5,"stroke-linejoin":"round","stroke-linecap":"round"}),node("circle",{cx:x(v.length-1),cy:y(v.at(-1)),r:4,fill:"#36df9c"}),node("text",{x:12,y:222},"Início"),node("text",{x:544,y:222,"text-anchor":"end"},"Fim"));const ret=(v.at(-1)/v[0]-1)*100;const str=(ret>=0?"+":"")+num.format(ret)+"%";document.getElementById("index-value").textContent=num.format(v.at(-1));const label=document.getElementById("index-return");label.textContent=str+" no período";label.className=ret>=0?"up":"down";document.getElementById("chart-caption").textContent="Variação sintética no período: "+str;svg.setAttribute("aria-label","Índice fictício, variação "+str);}
-document.querySelectorAll("[data-period]").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("[data-period]").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));draw(b.dataset.period);}));
-function renderAssets(){const q=document.getElementById("search").value.trim().toLocaleLowerCase("pt-BR");const rows=assets.filter(a=>(a[0]+" "+a[1]).toLocaleLowerCase("pt-BR").includes(q));const body=document.getElementById("assets");body.replaceChildren();for(const a of rows){const tr=document.createElement("tr");[a[0],a[1],brl.format(a[2]),(a[3]>=0?"+":"")+num.format(a[3])+"%",num.format(a[4])+"%",num.format(a[5])].forEach((v,i)=>{const td=document.createElement("td");td.textContent=v;if(i===3)td.className=a[3]>=0?"up":"down";tr.append(td);});body.append(tr);}document.getElementById("search-status").textContent=rows.length?rows.length+" ativo(s) demonstrativo(s).":"Nenhum ativo encontrado.";}
-document.getElementById("search").addEventListener("input",renderAssets);
+let chartPeriod="1mo";
+function draw(){
+ const s=$("chart-symbol").value,q=quotes.get(s),svg=$("chart");svg.replaceChildren();
+ $("chart-price").textContent=q?money(q.price):"—";$("chart-time").textContent=q?dateFormat.format(q.at)+" · horário da fonte":"Sem cotação";
+ $("chart-change").textContent=q?.change==null?"—":signed(q.change)+" no dia";$("chart-change").className=q?.change==null?"muted":q.change>=0?"up":"down";
+ let data=histories.get(s)||[];if(chartPeriod==="1mo"&&data.length){const cutoff=data[data.length-1][0]-31*86400000;data=data.filter(p=>p[0]>=cutoff);}
+ if(data.length<2){svg.append(node("text",{x:300,y:110,"text-anchor":"middle"},"Histórico indisponível"));$("chart-caption").textContent="Consulte as cotações. Se a fonte não fornecer histórico, nenhum gráfico será inventado.";svg.setAttribute("aria-label","Histórico indisponível");return;}
+ const values=data.map(p=>p[1]/100),low=Math.min(...values),high=Math.max(...values),pad=Math.max((high-low)*.12,.05),min=low-pad,max=high+pad;
+ const first=data[0][0],last=data[data.length-1][0],x=t=>12+(t-first)*510/(last-first),y=v=>195-(v-min)*175/(max-min);
+ for(let i=0;i<=4;i++){const v=min+(max-min)*i/4,yy=y(v);svg.append(node("line",{x1:12,x2:522,y1:yy,y2:yy,stroke:"#303a45","stroke-dasharray":"3 5"}),node("text",{x:532,y:yy+4},num.format(v)));}
+ const pts=data.map(p=>x(p[0])+","+y(p[1]/100)).join(" ");
+ const defs=node("defs"),grad=node("linearGradient",{id:"chart-fill",x1:"0",x2:"0",y1:"0",y2:"1"});grad.append(node("stop",{offset:"0%","stop-color":"#36df9c","stop-opacity":".24"}),node("stop",{offset:"100%","stop-color":"#36df9c","stop-opacity":"0"}));defs.append(grad);
+ svg.append(defs,node("path",{d:"M 12 195 L "+pts.replaceAll(" "," L ")+" L 522 195 Z",fill:"url(#chart-fill)"}),node("polyline",{points:pts,fill:"none",stroke:"#36df9c","stroke-width":2.5,"stroke-linejoin":"round"}),node("text",{x:12,y:222},dayFormat.format(first)),node("text",{x:522,y:222,"text-anchor":"end"},dayFormat.format(last)));
+ const ret=(values[values.length-1]/values[0]-1)*100;$("chart-caption").textContent=s+" · variação entre fechamentos: "+signed(ret)+" · "+data.length+" observações. Histórico conforme ajuste da fonte.";svg.setAttribute("aria-label","Histórico de "+s+", variação "+signed(ret));
+}
+async function json(url){const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),12000);try{const res=await fetch(url,{signal:controller.signal,credentials:"omit",referrerPolicy:"no-referrer",cache:"no-store"});if(!res.ok)throw Error("HTTP "+res.status);return await res.json();}finally{clearTimeout(timer);}}
+let busy=false,lastRefresh=0;
+async function refreshQuotes(){
+ if(busy||Date.now()-lastRefresh<60000)return;busy=true;lastRefresh=Date.now();const b=$("refresh-quotes");b.disabled=true;$("quote-status").textContent="Consultando cotações e históricos…";
+ try{const results=await Promise.allSettled(symbols.map(async s=>{
+  const payload=await json("https://brapi.dev/api/quote/"+encodeURIComponent(s)+"?range=3mo&interval=1d");
+  return parseQuote(s,payload,Date.now());
+ }));
+ let ok=0;results.forEach((r,i)=>{const s=symbols[i];if(r.status==="fulfilled"){quotes.set(s,r.value.quote);histories.set(s,r.value.history);ok++;}else{quotes.delete(s);histories.delete(s);}});
+ $("quote-status").textContent=ok+" de 4 ativos consultados."+ (ok<4?" Parte ou toda a fonte está indisponível; operações sem cotação foram bloqueadas.":" Horários exibidos por ativo.")+" Próxima consulta manual em até 60 s.";
+ renderAssets();renderPortfolio();draw();
+ }finally{busy=false;setTimeout(()=>{b.disabled=false;},Math.max(0,60000-(Date.now()-lastRefresh)));}
+}
+let macroBusy=false,macroLast=0;
+function parseMacro(payload,now){
+ if(!Array.isArray(payload)||!payload.length)throw Error("Sem observação");
+ const o=payload[payload.length-1],m=typeof o?.data==="string"&&o.data.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+ if(!m||typeof o.valor!=="string"||!/^[-+]?\d+(?:\.\d+)?$/.test(o.valor))throw Error("Série inválida");
+ const d=new Date(Date.UTC(Number(m[3]),Number(m[2])-1,Number(m[1]))),value=Number(o.valor);
+ if(d.getUTCFullYear()!==Number(m[3])||d.getUTCMonth()+1!==Number(m[2])||d.getUTCDate()!==Number(m[1])||d.getTime()>now+86400000||!Number.isFinite(value))throw Error("Data ou valor inválido");return {date:o.data,value};
+}
+async function refreshMacro(){
+ if(macroBusy||Date.now()-macroLast<60000)return;macroBusy=true;macroLast=Date.now();const b=$("refresh-macro");b.disabled=true;$("macro-status").textContent="Consultando Banco Central…";
+ const items=[["selic",432,"% a.a."],["ipca",433,"% no mês"],["usd",1,"BRL"]];
+ try{const result=await Promise.allSettled(items.map(async ([id,code,unit])=>{const o=parseMacro(await json("https://api.bcb.gov.br/dados/serie/bcdata.sgs."+code+"/dados/ultimos/1?formato=json"),Date.now());return {id,code,unit,...o};}));let ok=0;
+ result.forEach((r,i)=>{const [id,code,unit]=items[i];if(r.status==="fulfilled"){const o=r.value;$(id+"-value").textContent=unit==="BRL"?brl.format(o.value):num.format(o.value)+"%";$(id+"-date").textContent=o.date+" · "+unit;ok++;}else{$(id+"-value").textContent="—";$(id+"-date").textContent="SGS "+code+" · indisponível";}});$("macro-status").textContent="Fonte: Banco Central, SGS. "+ok+" de 3 séries consultadas. Datas de referência exibidas.";
+ }finally{macroBusy=false;setTimeout(()=>{b.disabled=false;},Math.max(0,60000-(Date.now()-macroLast)));}
+}
 function calculate(){const form=document.getElementById("valuation-form");const out=document.getElementById("valuation-result");if(!form.checkValidity()){out.textContent="Verifique os valores informados.";return;}const [f,p,g,k]=["fcfe","price","growth","discount"].map(id=>Number(document.getElementById(id).value));if(![f,p,g,k].every(Number.isFinite)||f<=0||p<=0||k<=g||g<=-100){out.textContent="O custo de capital deve superar o crescimento perpétuo; preços e fluxos devem ser positivos.";return;}const value=f*(1+g/100)/((k-g)/100);const margin=(1-p/value)*100;if(!Number.isFinite(value)||!Number.isFinite(margin)){out.textContent="Parâmetros inválidos.";return;}const title=document.createElement("small");title.textContent="Valor intrínseco estimado por ação";const strong=document.createElement("strong");strong.textContent=brl.format(value);strong.style.display="block";const desc=document.createElement("p");desc.textContent="Margem de segurança: "+num.format(margin)+"%";out.replaceChildren(title,strong,desc);}
-document.getElementById("valuation-form").addEventListener("submit",e=>{e.preventDefault();calculate();});draw("1m");renderAssets();calculate();
-
 function syncNavigation(){
   const links=Array.from(document.querySelectorAll("nav a[href^='#']"));
   const active=links.find(link=>link.getAttribute("href")===window.location.hash)||links[0];
@@ -104,6 +251,17 @@ function syncNavigation(){
 }
 window.addEventListener("hashchange",syncNavigation);
 syncNavigation();
+
+$("refresh-quotes").addEventListener("click",refreshQuotes);$("refresh-macro").addEventListener("click",refreshMacro);
+$("search").addEventListener("input",renderAssets);$("chart-symbol").addEventListener("change",draw);
+document.querySelectorAll("[data-period]").forEach(b=>b.addEventListener("click",()=>{chartPeriod=b.dataset.period;document.querySelectorAll("[data-period]").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));draw();}));
+$("trade-form").addEventListener("submit",trade);for(const id of ["trade-symbol","trade-side","trade-qty"])$(id).addEventListener("input",updateTrade);
+$("reset-portfolio").addEventListener("click",()=>{if(!confirm("Reiniciar a carteira virtual e apagar todas as operações neste navegador?"))return;try{commitOrders([]);renderPortfolio();renderAssets();$("trade-status").textContent="Carteira reiniciada.";}catch(e){$("trade-status").textContent="Não foi possível reiniciar a carteira."; }});
+window.addEventListener("storage",e=>{if(e.key===KEY||e.key===null){loadOrders();renderPortfolio();renderAssets();}});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){loadOrders();renderPortfolio();renderAssets();}});
+setInterval(()=>{renderPortfolio();renderAssets();},60000);
+$("valuation-form").addEventListener("submit",e=>{e.preventDefault();calculate();});
+loadOrders();renderAssets();renderPortfolio();draw();calculate();
 </script>
 </body>
 </html>
