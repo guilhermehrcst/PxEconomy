@@ -1,51 +1,137 @@
 # PxEconomy
 
-An open-source research laboratory for artificial intelligence, quantitative finance, economics and investment strategies.
+Um laboratório de código aberto para explorar mercados, estudar investimentos e testar decisões com dinheiro fictício.
 
-## v0.2 — Paper trading prototype
+**[Abrir o PxEconomy](https://guilhermehrcst.github.io/PxEconomy/)**
 
-Educational, browser-based research application. No actual money, brokerage integration, customer accounts or real trade execution.
+## v0.3 — Mercados e simulação
 
-- Initial virtual balance: BRL 100,000.
-- Manual quote and daily price history requests for PETR4, VALE3, ITUB4 and MGLU3 through the brapi test API.
-- Manual macroeconomic data requests from Banco Central do Brasil SGS (432, 433 and 1).
-- Simulated purchases and sales, weighted-average cost basis, realized/unrealized P&L, position limits and local transaction history.
-- Educational Gordon-growth FCFE valuation calculator.
-- Responsive custom navigation and SVG icons.
+A aplicação reúne dados públicos, gráficos próprios e uma carteira virtual de **R$ 100.000**. Funciona no navegador, com HTML, CSS e módulos JavaScript, sem etapa de build, servidor de aplicação ou credenciais de API.
 
-Data is fetched directly in the visitor's browser; no API credentials or backend are required. Availability, latency, history and permitted use depend on the providers. Missing or expired quotes are never replaced by invented prices, and orders without usable quotes are blocked. Requests are manual and rate-limited by the interface. Live browser connectivity and provider availability require verification. Market data is not covered by the software license.
+- Visão geral do mercado, busca global, detalhes de ativos e lista de favoritos.
+- Rastreador de ações brasileiras com pesquisa, filtros por setor, ordenação, paginação e exportação CSV.
+- Gráficos de fechamentos e candles, períodos de um ou três meses e média móvel de 20 observações, conforme o histórico disponível.
+- Painéis de criptomoedas, dólar, Selic e IPCA, com identificação das fontes e datas.
+- Notícias, mercados globais e calendário econômico incorporados por widgets oficiais do TradingView.
+- Compra e venda simuladas, custo médio, posições, resultado realizado e não realizado, histórico e cópia da carteira em JSON.
+- Calculadoras educacionais de valor intrínseco e juros compostos, além de artigos e diagramas conceituais próprios.
 
-The ledger is saved in localStorage on this browser, not synchronized between devices. It is not tamper-resistant; do not trade from multiple tabs simultaneously. Trades use whole shares and the last provided quote, not real executions. Fees, spreads, slippage, taxes, dividends, corporate actions and market hours are not modeled. The simulator accepts quotes received within 15 minutes and dated within seven days; this permits testing with the last closing price on weekends and holidays. It does not guarantee freshness or liquidity.
+O projeto não conecta contas de corretora, recebe depósitos ou executa ordens reais. A abrangência atual está descrita abaixo; pesquisa quantitativa e agentes de IA continuam como possibilidades futuras.
 
-## Run locally
+## Executar localmente
+
+Na raiz do repositório:
 
 ```sh
 python -m http.server 8000 --bind 127.0.0.1 --directory docs
 ```
 
-Open http://127.0.0.1:8000. Use the manual market and macro refresh buttons. No package installation needed.
+Abra [http://127.0.0.1:8000](http://127.0.0.1:8000). Use um servidor HTTP em vez de abrir `index.html` por `file://`, pois a aplicação utiliza módulos ES. Nenhuma instalação de pacotes é necessária para executar o site; as fontes externas precisam de conexão com a internet.
 
-## GitHub Pages
+### Testes
 
-https://guilhermehrcst.github.io/PxEconomy/
+Com Node.js 20 ou superior:
 
-Settings → Pages → Deploy from a branch → main → /docs.
+```sh
+npm test
+```
 
-## Data sources
+Os testes usam `node:test`, sem dependências de terceiros. A suíte atual possui **21 testes**, cobrindo contabilidade, compatibilidade de registros, expiração de cotações, parsers de dados, unidades monetárias, cache, concorrência de consultas e falhas de fornecedores.
 
-- https://brapi.dev/docs
-- https://dadosabertos.bcb.gov.br/
+### GitHub Pages
 
-Review provider terms before expanding coverage or redistributing data. No claim of real-time quotes or investment advice.
+O site é publicado a partir de **`main` → `/docs`**:
 
-## Roadmap
+**Settings → Pages → Deploy from a branch → main → /docs.**
 
-- Verify browser integration, provider responses and data licensing.
-- Expand market coverage with a secure backend if necessary.
-- Reproducible fundamental analysis and valuation in Python.
-- Model trading costs, dividends, corporate actions and benchmarks.
-- Research agents and out-of-sample backtesting.
+Os caminhos dos arquivos são relativos, compatíveis com a publicação em `/PxEconomy/`.
 
-## License
+## Fontes e cobertura
 
-Apache License 2.0. See [LICENSE](LICENSE).
+| Área | Fonte | Implementação atual |
+| --- | --- | --- |
+| Rastreador brasileiro | [brapi — lista de ações](https://brapi.dev/docs/acoes/list) | Solicita até 200 registros com `type=stock`, ordenados por volume. Exibe preço, variação, volume, valor de mercado, setor e logo quando disponíveis. Os rankings se limitam ao recorte consultado. |
+| Simulador e gráfico principal | [brapi — cotações](https://brapi.dev/docs/acoes) | PETR4, VALE3, ITUB4 e MGLU3; preços em BRL e histórico diário solicitado para três meses. A resposta determina a quantidade de observações e a disponibilidade de OHLC. |
+| Criptomoedas | [CoinGecko](https://www.coingecko.com/en/api) | Seis moedas retornadas por ordem de valor de mercado, incluindo stablecoins; preços em USD, variação em 24 horas e amostras de preços de sete dias. Não há operações em cripto no simulador. |
+| Economia brasileira | [Banco Central — SGS](https://dadosabertos.bcb.gov.br/) | Meta Selic, série 432, em % ao ano; IPCA, série 433, em % no mês; dólar comercial de venda, série 1, em BRL. As consultas usam datas explícitas: 90 dias para Selic e dólar, 400 dias para IPCA mensal. |
+| Notícias | [TradingView — Top Stories](https://www.tradingview.com/widget-docs/widgets/news/legacy-top-stories/) | Feed internacional em inglês, incorporado com os créditos do fornecedor. |
+| Mercados globais | [TradingView — Market Overview](https://www.tradingview.com/widget-docs/widgets/watchlists/market-overview/) | Abas de índices representados por CFDs, pares de moedas e commodities. Os símbolos e as fontes ficam definidos em `widgets.js`. |
+| Calendário econômico | [TradingView — Economic Calendar](https://www.tradingview.com/widget-docs/widgets/calendars/economic-calendar/) | Agenda incorporada, carregada separadamente dos dados próprios do simulador. |
+
+### Como ler as datas
+
+**Horário da consulta e horário da cotação são informações diferentes.** A lista ampla da brapi não informa o timestamp individual de cada preço. O horário exibido para essa lista registra quando a aplicação recebeu a resposta; ele não comprova que todos os preços foram formados naquele momento.
+
+O simulador usa uma consulta separada, com validação do ativo, moeda, preço e horário da fonte. O Banco Central identifica a data de referência de cada indicador. As amostras dos minigráficos do CoinGecko não possuem timestamps individuais e são apresentadas como uma sequência de sete dias, sem atribuir horários inventados a cada ponto.
+
+Nenhuma cotação ou série de mercado é fixada no código como substituta de uma resposta real. Os exemplos das calculadoras e as ilustrações educacionais são identificados como hipotéticos ou conceituais.
+
+### Consultas, cache e falhas
+
+As fontes próprias são consultadas ao abrir a página e pelos controles de atualização. Não há consulta periódica automática a essas APIs. O cache fica na memória da sessão: um minuto para cotações do simulador, cinco minutos para o rastreador e cripto, uma hora para indicadores macroeconômicos. Atualizações explícitas respeitam um intervalo mínimo de um minuto; chamadas simultâneas equivalentes compartilham a mesma requisição.
+
+As consultas à brapi são serializadas. Cada requisição HTTP possui limite de 12 segundos. Falhas parciais são identificadas por fonte e não produzem preços substitutos; uma cotação sem validade não autoriza uma operação simulada.
+
+Os três widgets do TradingView são carregados quando se aproximam da área visível ou quando o usuário solicita. Seus dados, atualização e disponibilidade são controlados pelo fornecedor, com créditos e links preservados. Preços, histórico, notícias e painéis externos podem ter atrasos, restrições ou interrupções.
+
+## Regras da carteira virtual
+
+O saldo inicial é de **R$ 100.000 fictícios**. O ledger guarda registros de compra e venda e reconstrói o saldo, o custo das posições e o resultado realizado a partir deles. Valores contábeis usam centavos inteiros; vendas parciais alocam o custo proporcionalmente, preservando os centavos remanescentes.
+
+- Apenas quantidades inteiras, nos quatro ativos do simulador.
+- Compras exigem saldo disponível; vendas exigem quantidade em carteira.
+- Máximo de 2.000 registros e 1.000.000 de ações por posição, além dos limites numéricos do core.
+- A cotação precisa ter sido recebida nos últimos 15 minutos e referir-se aos últimos sete dias, com tolerância de cinco minutos para diferença de relógio.
+- A validade da cotação e a consistência do ledger são verificadas novamente ao enviar a operação.
+- Se faltar uma cotação válida de uma posição, sua avaliação e o patrimônio consolidado ficam indisponíveis até a atualização.
+
+A janela de sete dias permite experimentar com o último fechamento durante fins de semana e feriados. Ela não torna o preço atual nem garante liquidez. A execução é uma simulação ao último preço fornecido: corretagem, spread, slippage, impostos, proventos, eventos societários e horários de negociação não são modelados.
+
+### Armazenamento e cópias
+
+A carteira permanece no `localStorage` do navegador, sob a chave **`pxeconomy.paper.v1`**, preservada para compatibilidade com a versão anterior. Favoritos usam uma chave separada. Não há login ou sincronização entre dispositivos; limpar os dados do navegador pode remover a carteira.
+
+**Exportar carteira** gera um arquivo JSON local. **Importar carteira** valida os registros e pede confirmação antes de substituir o histórico. O formato atual exige `version: 1`, `app: "PxEconomy"` e `currency: "BRL"`; arrays de registros do formato anterior também são aceitos. Arquivos acima de 2 MB são recusados. Reiniciar a simulação também exige confirmação.
+
+As gravações usam Web Locks quando o navegador oferece essa API, e uma nova operação relê o histórico dentro do lock. Em navegadores sem Web Locks, não há garantia de exclusão entre abas: use apenas uma aba para operar. Os dados locais são editáveis pelo usuário e não constituem um registro inviolável.
+
+A exportação CSV do rastreador neutraliza prefixos de fórmulas em campos textuais. A exportação JSON contém os preços registrados nas operações simuladas; não envia a carteira a um servidor do projeto.
+
+## Organização do código
+
+| Arquivo | Responsabilidade |
+| --- | --- |
+| [docs/index.html](docs/index.html) | Estrutura da página, formulários, diálogos e ícones SVG. |
+| [docs/styles.css](docs/styles.css) | Tipografia, componentes e adaptação a diferentes larguras de tela. |
+| [docs/app.js](docs/app.js) | Estado da interface, busca, filtros, favoritos, armazenamento e fluxos do simulador. |
+| [docs/charts.js](docs/charts.js) | Gráficos SVG de área, candles, barras e minigráficos, com interação e limpeza de observadores. |
+| [docs/market-data.js](docs/market-data.js) | Adaptadores de fontes, validação de respostas, cache, timeout e coordenação de requisições. |
+| [docs/paper-core.js](docs/paper-core.js) | Contabilidade pura, validação de ordens e cotações e cálculo de valor intrínseco. |
+| [docs/widgets.js](docs/widgets.js) | Configuração e carregamento dos três widgets oficiais do TradingView. |
+| [docs/learning.js](docs/learning.js) | Artigos educacionais, referências e diagramas SVG próprios. |
+| [docs/favicon.svg](docs/favicon.svg) | Identidade visual do projeto no navegador. |
+| [tests/](tests/) | Testes automatizados do core e dos adaptadores de dados. |
+
+## Validação da v0.3
+
+A suíte automatizada foi executada com 21 testes aprovados. Na verificação funcional em Chrome, as quatro integrações próprias responderam: 200 ações no rastreador, quatro cotações para o simulador, seis criptomoedas e três séries macroeconômicas. Foram exercitadas compra, venda parcial e rejeição de venda acima da posição disponível.
+
+Essa verificação registra o comportamento observado durante o desenvolvimento. Os números de registros e a disponibilidade futura dependem das fontes; não são uma garantia de serviço.
+
+## Evolução da arquitetura
+
+O frontend estático permite estudar e desenvolver o produto com uma infraestrutura pequena. Ampliar o projeto requer decisões próprias de cobertura e operação:
+
+1. **Dados e licenças:** definir mercados, atrasos aceitáveis e direitos de uso antes de ampliar fornecedores; introduzir um backend para credenciais, normalização, cache compartilhado e controle de limites.
+2. **Contas e continuidade:** adicionar autenticação e persistência no servidor se houver necessidade de sincronizar carteiras entre dispositivos, com isolamento dos dados de cada usuário.
+3. **Atualização contínua:** implementar streaming ou atualização agendada conforme os contratos das fontes, com reconexão, identificação de dados antigos e observabilidade.
+4. **Simulação mais completa:** tratar custos, liquidez, proventos, desdobramentos e outros eventos; versionar as regras e preservar a reprodução dos resultados.
+5. **Pesquisa e qualidade:** ampliar testes de integração e interface, documentar hipóteses e avaliar estratégias fora da amostra antes de apresentar conclusões sobre desempenho.
+
+Esses itens são caminhos de desenvolvimento, não funcionalidades já disponíveis. O PxEconomy mantém marca e código próprios; não oferece a mesma cobertura ou infraestrutura de uma plataforma global de investimentos.
+
+## Licença
+
+O código do projeto está sob a **Apache License 2.0**. Consulte [LICENSE](LICENSE).
+
+A licença não concede direitos sobre dados de mercado, logos de empresas, notícias ou conteúdo de terceiros. Esses materiais seguem os termos e atribuições de seus respectivos fornecedores. O PxEconomy é um projeto independente, sem afiliação com brapi, CoinGecko, Banco Central ou TradingView.
