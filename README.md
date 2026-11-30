@@ -2,41 +2,49 @@
 
 An open-source research laboratory for artificial intelligence, quantitative finance, economics and investment strategies.
 
-## Status — v0.1 prototype
+## v0.2 — Paper trading prototype
 
-PxEconomy is an educational experiment, not an investment adviser or trading service. The initial browser-based dashboard uses entirely synthetic market data and fictional assets.
+Educational, browser-based research application. No actual money, brokerage integration, customer accounts or real trade execution.
 
-### Available
+- Initial virtual balance: BRL 100,000.
+- Manual quote and daily price history requests for PETR4, VALE3, ITUB4 and MGLU3 through the brapi test API.
+- Manual macroeconomic data requests from Banco Central do Brasil SGS (432, 433 and 1).
+- Simulated purchases and sales, weighted-average cost basis, realized/unrealized P&L, position limits and local transaction history.
+- Educational Gordon-growth FCFE valuation calculator.
+- Responsive custom navigation and SVG icons.
 
-- Responsive financial research dashboard.
-- Synthetic index chart with selectable periods.
-- Searchable fictional stock screener.
-- Interactive Gordon growth valuation using free cash flow to equity per share, with input validation.
-- Research desk and AI Arena concept sections (no live AI agents).
+Data is fetched directly in the visitor's browser; no API credentials or backend are required. Availability, latency, history and permitted use depend on the providers. Missing or expired quotes are never replaced by invented prices, and orders without usable quotes are blocked. Requests are manual and rate-limited by the interface. Live browser connectivity and provider availability require verification. Market data is not covered by the software license.
 
-### Run locally
+The ledger is saved in localStorage on this browser, not synchronized between devices. It is not tamper-resistant; do not trade from multiple tabs simultaneously. Trades use whole shares and the last provided quote, not real executions. Fees, spreads, slippage, taxes, dividends, corporate actions and market hours are not modeled. The simulator accepts quotes received within 15 minutes and dated within seven days; this permits testing with the last closing price on weekends and holidays. It does not guarantee freshness or liquidity.
 
-Clone this repository, then run:
+## Run locally
 
 ```sh
 python -m http.server 8000 --bind 127.0.0.1 --directory docs
 ```
 
-Open http://127.0.0.1:8000 in a browser. No package installation, API credentials, external JavaScript libraries or database required.
+Open http://127.0.0.1:8000. Use the manual market and macro refresh buttons. No package installation needed.
 
-### GitHub Pages
+## GitHub Pages
 
-In Settings → Pages, select Deploy from a branch, choose main and /docs, and save. The public URL will appear in the Pages settings after deployment succeeds. No custom Actions workflow is required.
+https://guilhermehrcst.github.io/PxEconomy/
 
-### Roadmap
+Settings → Pages → Deploy from a branch → main → /docs.
 
-1. Verify real data sources, redistribution terms and provenance.
-2. Implement reproducible fundamental analysis and valuation in Python.
-3. Add a virtual portfolio and transaction cost model.
-4. Develop a value-investing research agent and quantitative experiments.
-5. Compare strategies using out-of-sample backtests and appropriate benchmarks.
+## Data sources
 
-No real trades, brokerage integration, market predictions or live AI analysis are implemented. Synthetic results do not indicate investment performance. The simplified valuation model assumes constant perpetual growth and is for educational use only.
+- https://brapi.dev/docs
+- https://dadosabertos.bcb.gov.br/
+
+Review provider terms before expanding coverage or redistributing data. No claim of real-time quotes or investment advice.
+
+## Roadmap
+
+- Verify browser integration, provider responses and data licensing.
+- Expand market coverage with a secure backend if necessary.
+- Reproducible fundamental analysis and valuation in Python.
+- Model trading costs, dividends, corporate actions and benchmarks.
+- Research agents and out-of-sample backtesting.
 
 ## License
 
