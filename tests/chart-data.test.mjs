@@ -95,7 +95,7 @@ test('a one-month initial window preserves all history and completed indicator w
 
 test('readouts expose missing data as null and logical ranges reject nonfinite bounds', () => {
   const { rows } = prepareFinancialData({ series: [[start, 10]] });
-  assert.deepEqual(financialReadout(rows[0]), { time: start, open: null, high: null, low: null, close: 10, change: null, volume: null, average20: null, average50: null });
+  assert.deepEqual(financialReadout(rows[0]), { time: start, open: null, high: null, low: null, close: 10, change: null, volume: null, average20: null, average50: null, rsi14:null,bbUpper:null,bbMiddle:null,bbLower:null,macd:null,macdSignal:null,macdHistogram:null });
   assert.equal(financialReadout(null), null);
   assert.equal(initialLogicalRange([], '1mo'), null);
   assert.equal(validLogicalRange({ from: Infinity, to: 3 }), null);

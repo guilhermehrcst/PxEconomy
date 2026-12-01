@@ -29,7 +29,7 @@ const displayName=item=>FRIENDLY_NAMES[item.symbol]||item.name||item.symbol;
 const PAGE_SIZE = 15;
 const state = {
   b3:[], crypto:[], quotes:new Map(), macro:new Map(),
-  chartSymbol:'PETR4', chartPeriod:'3mo', chartMode:'candles', movingAverage:false, slowAverage:false, volume:true,
+  chartSymbol:'PETR4', chartPeriod:'3mo', chartMode:'candles', chartExpanded:false, movingAverage:false, slowAverage:false, volume:true, bands:false, oscillator:'none',
   filter:'all', sector:'', sortKey:'volume', sortDirection:-1, page:0,
   watchlist:new Set(), orders:[], portfolio:null, storageOK:false, storageError:'',
   tradeBusy:false, refreshBusy:false, refreshAt:0,
@@ -210,6 +210,9 @@ function renderChartReadout(data) {
   $('chart-volume-value').title=finite(data?.volume)?integer.format(data.volume):'Volume indisponível';
   $('chart-average-value').textContent=number(data?.average20);
   $('chart-slow-value').textContent=number(data?.average50);
+  $('chart-bb-value').textContent=finite(data?.bbUpper)?`${number(data.bbLower)} / ${number(data.bbMiddle)} / ${number(data.bbUpper)}`:'—';
+  $('chart-rsi-value').textContent=number(data?.rsi14);
+  $('chart-macd-value').textContent=finite(data?.macd)?`${number(data.macd)} / ${number(data.macdSignal)} / ${number(data.macdHistogram)}`:'—';
 }
 function clearChartPreset() {for(const button of $$('[data-period]'))button.setAttribute('aria-pressed','false');}
 function renderChart({preserveView=false}={}) {
@@ -219,21 +222,29 @@ function renderChart({preserveView=false}={}) {
   $('chart-name').textContent=COMPANIES[state.chartSymbol];$('chart-price').textContent=q?number(q.price/100):'—';setChange('chart-change',q?.change);$('chart-symbol').value=state.chartSymbol;
   $('chart-time').textContent=q?`Cotação de ${fullDateTime.format(q.at)} · brapi · pode haver atraso${usable(q)?'':' · indisponível para simular'}`:'Cotação indisponível · consulte novamente nas fontes.';
   const series=(q?.history||[]).map(([t,p])=>[t,p/100]),ohlc=q?.ohlc||[],hasCandles=ohlc.length>1,hasVolume=ohlc.some(p=>finite(p.volume)&&p.volume>=0);
-  const mode=state.chartMode==='candles'&&!hasCandles&&q?'area':state.chartMode;
-  const movingAverage=state.movingAverage&&series.length>=20,slowAverage=state.slowAverage&&series.length>=50,volume=state.volume&&hasVolume;
+  const detail=state.chartExpanded;
+  const mode=!detail?'area':state.chartMode==='candles'&&!hasCandles&&q?'area':state.chartMode;
+  const movingAverage=detail&&state.movingAverage&&series.length>=20,slowAverage=detail&&state.slowAverage&&series.length>=50,volume=detail&&state.volume&&hasVolume;
+  const bands=detail&&state.bands&&series.length>=20;
+  const oscillator=detail&&state.oscillator==='rsi'&&series.length>=15?'rsi':detail&&state.oscillator==='macd'&&series.length>=34?'macd':'none';
+  const studyCount=[movingAverage,slowAverage,volume,bands,oscillator!=='none'].filter(Boolean).length;
+  $('chart-card').dataset.detail=String(detail);
   $('chart-caption').textContent=series.length?`${series.length} observações diárias`:'Histórico indisponível';
   function syncChartControls(status) {
     const ready=status==='ready';
     $('chart-candles').disabled=!ready||!hasCandles;
     $('chart-line').disabled=!ready||series.length<2;$('chart-area').disabled=!ready||series.length<2;
     $('toggle-average').disabled=!ready||series.length<20;$('toggle-slow-average').disabled=!ready||series.length<50;$('toggle-volume').disabled=!ready||!hasVolume;
+    $('toggle-bands').disabled=!ready||series.length<20;$('toggle-rsi').disabled=!ready||series.length<15;$('toggle-macd').disabled=!ready||series.length<34;
+    $('chart-study-count').textContent=ready&&studyCount?`${studyCount} ativo${studyCount===1?'':'s'}`:'';
     for(const button of $$('[data-period]'))button.disabled=!ready||series.length<2;
     for(const id of ['chart-zoom-in','chart-zoom-out','chart-fit','chart-latest'])$(id).disabled=!ready||series.length<2;
-    for(const [id,active] of [['toggle-average',movingAverage],['toggle-slow-average',slowAverage],['toggle-volume',volume]])$(id).setAttribute('aria-pressed',String(ready&&active));
+    for(const [id,active] of [['toggle-average',movingAverage],['toggle-slow-average',slowAverage],['toggle-volume',volume],['toggle-bands',bands],['toggle-rsi',oscillator==='rsi'],['toggle-macd',oscillator==='macd']])$(id).setAttribute('aria-pressed',String(ready&&active));
     $('chart-volume-readout').hidden=!ready||!volume;$('chart-average-readout').hidden=!ready||!movingAverage;$('chart-slow-readout').hidden=!ready||!slowAverage;
+    $('chart-ohlc-values').hidden=!ready||!detail;$('chart-bb-readout').hidden=!ready||!bands;$('chart-rsi-readout').hidden=!ready||oscillator!=='rsi';$('chart-macd-readout').hidden=!ready||oscillator!=='macd';
   }
   try {
-    mainChartController=renderFinancialChart($('main-chart'),{series,ohlc,mode,currency:'BRL',symbol:state.chartSymbol,period:state.chartPeriod,movingAverage,slowAverage,volume,visibleRange,onReadout:renderChartReadout,onViewportChange:clearChartPreset,onStateChange:syncChartControls});
+    mainChartController=renderFinancialChart($('main-chart'),{series,ohlc,mode,currency:'BRL',symbol:state.chartSymbol,period:state.chartPeriod,movingAverage,slowAverage,volume,bands,oscillator,detail,visibleRange,onReadout:renderChartReadout,onViewportChange:clearChartPreset,onStateChange:syncChartControls});
   } catch {
     const message=el('div','financial-chart-empty');message.setAttribute('role','status');message.append(el('strong','','Gráfico indisponível'),el('p','','Não foi possível iniciar o gráfico. Os preços e sua carteira continuam disponíveis nos demais painéis.'));
     $('main-chart').replaceChildren(message);$('main-chart').dataset.chartState='error';renderChartReadout(null);
@@ -440,9 +451,13 @@ function bindUI() {
   $('toggle-average').addEventListener('click',()=>{state.movingAverage=!state.movingAverage;renderChart({preserveView:true});});
   $('toggle-slow-average').addEventListener('click',()=>{state.slowAverage=!state.slowAverage;renderChart({preserveView:true});});
   $('toggle-volume').addEventListener('click',()=>{state.volume=!state.volume;renderChart({preserveView:true});});
+  $('open-indicators').addEventListener('click',()=>showDialog('indicator-dialog'));
+  $('toggle-bands').addEventListener('click',()=>{state.bands=!state.bands;renderChart({preserveView:true});});
+  for(const mode of ['rsi','macd'])$(`toggle-${mode}`).addEventListener('click',()=>{state.oscillator=state.oscillator===mode?'none':mode;renderChart({preserveView:true});});
+  $('indicator-dialog').addEventListener('close',()=>{$('open-indicators').focus({preventScroll:true});});
   for(const [id,method] of [['chart-zoom-in','zoomIn'],['chart-zoom-out','zoomOut'],['chart-fit','fitContent'],['chart-latest','scrollToLatest']])$(id).addEventListener('click',()=>{mainChartController?.[method]?.();clearChartPreset();});
-  $('expand-chart').addEventListener('click',()=>{$('chart-dialog-body').append($('chart-card'));showDialog('chart-dialog');});
-  $('close-expanded-chart').addEventListener('click',()=>$('chart-dialog').close());$('chart-dialog').addEventListener('close',()=>{$('chart-home').append($('chart-card'));$('expand-chart').focus({preventScroll:true});});
+  $('expand-chart').addEventListener('click',()=>{state.chartExpanded=true;$('chart-dialog-body').append($('chart-card'));showDialog('chart-dialog');renderChart({preserveView:true});});
+  $('close-expanded-chart').addEventListener('click',()=>$('chart-dialog').close());$('chart-dialog').addEventListener('close',()=>{state.chartExpanded=false;$('chart-home').append($('chart-card'));renderChart({preserveView:true});$('expand-chart').focus({preventScroll:true});});
   $('open-averages').addEventListener('click',()=>{state.movingAverage=true;renderChart();location.hash='mercado';});
   $('search').addEventListener('input',()=>{state.page=0;renderScreener();});$('sector-filter').addEventListener('change',()=>{state.sector=$('sector-filter').value;state.page=0;renderScreener();});
   for(const button of $$('[data-stock-filter]'))button.addEventListener('click',()=>{state.filter=button.dataset.stockFilter;state.page=0;renderScreener();});

@@ -1,4 +1,5 @@
 /** Daily market-data preparation shared by the chart and its mathematical tests. */
+import { technicalIndicators } from './technical-indicators.js';
 const DAY = 86_400_000;
 const finite = value => typeof value === 'number' && Number.isFinite(value);
 const positive = value => finite(value) && value > 0;
@@ -85,8 +86,9 @@ export function prepareFinancialData({ series = [], ohlc = [] } = {}) {
   const average50 = simpleMovingAverage(rows, 50);
   for (const item of average20) byDay.get(item.time).average20 = item.value;
   for (const item of average50) byDay.get(item.time).average50 = item.value;
+  const studies = technicalIndicators(rows);
   return {
-    rows, byDay, average20, average50,
+    rows, byDay, average20, average50, studies,
     prices: rows.map(row => ({ time: row.day, value: row.close })),
     candles: rows.map(row => row.open === null ? { time: row.day } : {
       time: row.day, open: row.open, high: row.high, low: row.low, close: row.close
@@ -104,7 +106,8 @@ export function prepareFinancialData({ series = [], ohlc = [] } = {}) {
 export function financialReadout(row) {
   if (!row) return null;
   const { time, open, high, low, close, change, volume, average20, average50 } = row;
-  return { time, open, high, low, close, change, volume, average20, average50 };
+  const {rsi14,bbUpper,bbMiddle,bbLower,macd,macdSignal,macdHistogram}=row;
+  return {time,open,high,low,close,change,volume,average20,average50,rsi14,bbUpper,bbMiddle,bbLower,macd,macdSignal,macdHistogram};
 }
 
 export function validLogicalRange(value) {
@@ -118,4 +121,13 @@ export function initialLogicalRange(rows, period = '3mo') {
   const cutoff = rows.at(-1).time - (period === '1mo' ? 30 : 90) * DAY;
   const first = rows.findIndex(row => row.time >= cutoff);
   return { from: Math.max(0, first) - 0.5, to: rows.length - 1 + 1.5 };
+}
+
+/** Return in the selected initial window, rather than the daily quote change. */
+export function periodReturn(rows,period='3mo'){
+ if(rows.length<2)return null;
+ const last=rows.at(-1),first=rows.find(r=>r.time>=last.time-(period==='1mo'?30:90)*DAY);
+ if(!first||first===last||!positive(first.close))return null;
+ const value=(last.close/first.close-1)*100;
+ return finite(value)?value:null;
 }

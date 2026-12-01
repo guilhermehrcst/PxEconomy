@@ -5,7 +5,7 @@ import {
 } from './vendor/lightweight-charts-5.3.0.mjs';
 import {
   prepareFinancialData, financialReadout, chartTimeToBusinessDay,
-  initialLogicalRange, validLogicalRange
+  initialLogicalRange, validLogicalRange, periodReturn
 } from './chart-data.js';
 
 const GREEN = '#089981';
@@ -60,7 +60,13 @@ export function renderFinancialChart(host, options = {}) {
   const dayFormat = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'medium', timeZone: 'UTC' });
   const dayIndices = new Map(data.rows.map((row, index) => [row.day, index]));
   const latest = data.rows.at(-1) || null;
-  const hasVolumePane = Boolean(options.volume && data.hasVolume);
+  const hasVolume=Boolean(options.volume&&data.hasVolume);
+  const oscillator=options.oscillator==='rsi'&&data.studies.rsi.length?'rsi':options.oscillator==='macd'&&data.studies.signal.length?'macd':'none';
+  const trend=periodReturn(data.rows,options.period);
+  const trendColor=trend===null||trend===0?BLUE:trend>0?GREEN:RED;
+  const fillColor=trend===null||trend===0?'rgba(41,98,255,0.14)':trend>0?'rgba(8,153,129,0.21)':'rgba(242,54,69,0.18)';
+  const detail=Boolean(options.detail);
+  const paneHeight=height=>Math.max(28,Math.min(140,Math.round(height*0.28)));
   const initialRange = validLogicalRange(options.visibleRange) || initialLogicalRange(data.rows, options.period);
   const cleanup = [];
   const stage = element('div', 'financial-chart-canvas');
@@ -106,6 +112,10 @@ export function renderFinancialChart(host, options = {}) {
     if (row.volume !== null) parts.push(`Volume: ${integer.format(row.volume)}.`);
     if (options.movingAverage && row.average20 !== null) parts.push(`Média de 20 pregões: ${money.format(row.average20)}.`);
     if (options.slowAverage && row.average50 !== null) parts.push(`Média de 50 pregões: ${money.format(row.average50)}.`);
+    if(options.bands&&row.bbUpper!==null)parts.push(`Bollinger: inferior ${money.format(row.bbLower)}, média ${money.format(row.bbMiddle)}, superior ${money.format(row.bbUpper)}.`);
+    if(oscillator==='rsi'&&row.rsi14!==null)parts.push(`RSI: ${number.format(row.rsi14)}.`);
+    if(oscillator==='macd'&&row.macd!==null)parts.push(`MACD: ${number.format(row.macd)}.`);
+    if(oscillator==='macd'&&row.macdSignal!==null)parts.push(`Sinal: ${number.format(row.macdSignal)}. Histograma: ${number.format(row.macdHistogram)}.`);
     announcement.textContent = parts.join(' ');
   }
 
@@ -224,26 +234,26 @@ export function renderFinancialChart(host, options = {}) {
       chart = createChart(stage, {
         width, height, autoSize: false,
         layout: {
-          background: { type: ColorType.Solid, color: '#ffffff' }, textColor: '#606774',
+          background: { type: ColorType.Solid, color: '#ffffff' }, textColor: '#30343c',
           fontFamily: '-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif', fontSize: 11,
           attributionLogo: true,
           panes: { enableResize: true, separatorColor: '#e7eaf0', separatorHoverColor: '#dce5ff' }
         },
         rightPriceScale: {
           autoScale: true, borderVisible: false, minimumWidth: 64,
-          scaleMargins: { top: 0.09, bottom: 0.08 }, alignLabels: true,
+          scaleMargins: { top: 0.06, bottom: hasVolume?0.18:0.05 }, alignLabels: true,
           ticksVisible: false, entireTextOnly: true
         },
         leftPriceScale: { visible: false },
         timeScale: {
-          borderVisible: true, borderColor: '#eceef2', timeVisible: false, secondsVisible: false,
+          borderVisible: detail, borderColor: '#eceef2', timeVisible: false, secondsVisible: false,
           rightOffset: 2, minBarSpacing: 2, barSpacing: 9, lockVisibleTimeRangeOnResize: true,
           fixLeftEdge: false, fixRightEdge: false, allowBoldLabels: true,
           minimumHeight: 28, shiftVisibleRangeOnNewBar: false
         },
         grid: {
-          vertLines: { color: '#f6f7f9', visible: true },
-          horzLines: { color: '#f1f3f6', visible: true }
+          vertLines: { color: '#f4f5f7', visible: detail },
+          horzLines: { color: '#eef0f3', visible: detail }
         },
         crosshair: {
           mode: CrosshairMode.Normal,
@@ -263,8 +273,8 @@ export function renderFinancialChart(host, options = {}) {
         trackingMode: { exitMode: TrackingModeExitMode.OnNextTap }
       });
       const common = {
-        priceScaleId: 'right', priceFormat, lastValueVisible: true,
-        priceLineVisible: true, priceLineWidth: 1, priceLineStyle: LineStyle.Dashed
+        priceScaleId: 'right', priceFormat, lastValueVisible: detail,
+        priceLineVisible: detail&&mode==='candles', priceLineWidth: 1, priceLineStyle: LineStyle.Dashed
       };
       if (mode === 'candles') {
         priceSeries = chart.addSeries(CandlestickSeries, {
@@ -273,12 +283,12 @@ export function renderFinancialChart(host, options = {}) {
         });
         priceSeries.setData(data.candles);
       } else if (mode === 'line') {
-        priceSeries = chart.addSeries(LineSeries, { ...common, color: BLUE, lineWidth: 2, crosshairMarkerRadius: 4 });
+        priceSeries = chart.addSeries(LineSeries, { ...common, color: trendColor, lineWidth: 2, crosshairMarkerRadius: 3 });
         priceSeries.setData(data.prices);
       } else {
         priceSeries = chart.addSeries(AreaSeries, {
-          ...common, lineColor: BLUE, lineWidth: 2, topColor: 'rgba(41,98,255,0.20)',
-          bottomColor: 'rgba(41,98,255,0.015)', crosshairMarkerRadius: 4
+          ...common, lineColor: trendColor, lineWidth: 2, topColor: fillColor,
+          bottomColor: 'rgba(255,255,255,0)', crosshairMarkerRadius: 3
         });
         priceSeries.setData(data.prices);
       }
@@ -292,14 +302,32 @@ export function renderFinancialChart(host, options = {}) {
           lastValueVisible: false, priceLineVisible: false, crosshairMarkerVisible: false
         }).setData(history);
       }
-      if (hasVolumePane) {
-        const volumeSeries = chart.addSeries(HistogramSeries, {
-          priceFormat: { type: 'volume' }, priceScaleId: 'right',
-          lastValueVisible: false, priceLineVisible: false, base: 0
-        }, 1);
-        volumeSeries.setData(data.volumes);
-        volumeSeries.priceScale().applyOptions({ autoScale: true, scaleMargins: { top: 0.2, bottom: 0.02 }, borderVisible: false });
-        chart.panes()[1].setHeight(clamp(Math.round(height * 0.2), 70, 90));
+      if(options.bands&&data.studies.upper.length){
+        for(const [points,color,style] of [[data.studies.upper,'#8b68c5',LineStyle.Solid],[data.studies.middle,'#a89aba',LineStyle.Dashed],[data.studies.lower,'#8b68c5',LineStyle.Solid]])
+          chart.addSeries(LineSeries,{priceScaleId:'right',priceFormat,color,lineStyle:style,lineWidth:1,lastValueVisible:false,priceLineVisible:false,crosshairMarkerVisible:false}).setData(points);
+      }
+      // Volume uses a separate overlay scale, preserving room for price candles.
+      if(hasVolume){
+        const v=chart.addSeries(HistogramSeries,{priceFormat:{type:'volume'},priceScaleId:'volume',lastValueVisible:false,priceLineVisible:false,base:0});
+        v.setData(data.volumes);
+        v.priceScale().applyOptions({autoScale:true,scaleMargins:{top:0.83,bottom:0.015}});
+      }
+      if(oscillator!=='none'){
+        const opts={priceScaleId:'right',priceFormat:{type:'price',precision:2,minMove:0.01},lastValueVisible:true,priceLineVisible:false};
+        if(oscillator==='rsi'){
+          const s=chart.addSeries(LineSeries,{...opts,color:'#8464c4',lineWidth:2,crosshairMarkerVisible:false,autoscaleInfoProvider:()=>({priceRange:{minValue:0,maxValue:100}})},1);
+          s.setData(data.studies.rsi);
+          for(const level of [30,70])s.createPriceLine({price:level,color:'#a3a7b1',lineWidth:1,lineStyle:LineStyle.Dashed,axisLabelVisible:false,title:''});
+          s.priceScale().applyOptions({autoScale:true,scaleMargins:{top:0.08,bottom:0.08}});
+        }else{
+          chart.addSeries(HistogramSeries,{...opts,lastValueVisible:false,base:0},1).setData(data.studies.histogram);
+          chart.addSeries(LineSeries,{...opts,color:'#2962ff',lineWidth:1,crosshairMarkerVisible:false},1).setData(data.studies.macd);
+          const s=chart.addSeries(LineSeries,{...opts,color:'#e18a32',lineWidth:1,crosshairMarkerVisible:false},1);
+          s.setData(data.studies.signal);
+          s.createPriceLine({price:0,color:'#a3a7b1',lineWidth:1,lineStyle:LineStyle.Dashed,axisLabelVisible:false,title:''});
+          s.priceScale().applyOptions({autoScale:true,scaleMargins:{top:0.12,bottom:0.10}});
+        }
+        chart.panes()[1].setHeight(paneHeight(height));
       }
       const notices = [];
       if (options.volume && !data.hasVolume) notices.push('Volume histórico indisponível na fonte.');
@@ -350,7 +378,7 @@ export function renderFinancialChart(host, options = {}) {
     const range = currentRange();
     resizing = true;
     chart.resize(width, height);
-    if (hasVolumePane && height !== oldHeight) chart.panes()[1].setHeight(clamp(Math.round(height * 0.2), 70, 90));
+    if(oscillator!=='none'&&height!==oldHeight)chart.panes()[1].setHeight(paneHeight(height));
     if (range) chart.timeScale().setVisibleLogicalRange(range);
     lastRange = currentRange();
     resizing = false;

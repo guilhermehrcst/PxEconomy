@@ -4,6 +4,10 @@ Um laboratório de código aberto para explorar mercados, estudar investimentos 
 
 **[Abrir o PxEconomy](https://guilhermehrcst.github.io/PxEconomy/)**
 
+## v0.6 — Resumo visual e gráfico técnico
+
+O resumo de mercado utiliza área com fundo branco, gradiente discreto, sem grade e sem ferramentas técnicas aparentes. A cor acompanha o retorno no intervalo inicial selecionado, não necessariamente a variação diária da cotação. O botão Gráfico completo abre um espaço separado de análise com candles, linha, área e indicadores. Volume em escala sobreposta independente; MM20, MM50, Bandas de Bollinger (20, 2 desvios padrão populacionais), RSI/IFR de Wilder (14, janela plana 50) e MACD (12,26,9, EMAs inicializadas por SMA). RSI e MACD compartilham um painel inferior alternável. Não há preenchimento de períodos de aquecimento; o sinal MACD exige 34 fechamentos. Histórico diário limitado ao disponível na fonte. Carteira, infraestrutura e credenciais inalteradas.
+
 ## v0.5.1 — Confiabilidade das fontes
 
 O painel de fontes identifica consulta direta ou gateway, horário original e, quando aplicável, cache do servidor e prazo de nova tentativa. Respostas normalizadas do gateway são validadas por tipo de dado antes de chegar à interface; falhas removem os registros indisponíveis e não autorizam ordens. O cliente respeita `Retry-After` (até 24 horas). A carteira e os gráficos da v0.4 permanecem compatíveis.
