@@ -4,6 +4,10 @@ Um laboratório de código aberto para explorar mercados, estudar investimentos 
 
 **[Abrir o PxEconomy](https://guilhermehrcst.github.io/PxEconomy/)**
 
+## v0.10 — Market Data Engine
+
+O [Research Lab](https://guilhermehrcst.github.io/PxEconomy/research/) aceita importação local de históricos diários CSV autorizados, incluindo ativos internacionais, com até 5.000 observações por arquivo e oito ativos por sessão. Moeda/unidade de cotação, bolsa:ticker, base de preços e fonte declarada são obrigatórias. O motor valida datas, preços, OHLCV, duplicatas e compatibilidade das comparações. Os arquivos ficam em memória no navegador, não são enviados, persistidos ou usados para ordens do simulador. Não é uma nova API de cotações nem autentica a procedência do conteúdo. Veja [formato](docs/research/csv-format.html), [contrato e validação](docs/research/DATA-ENGINE.md). A integração automática continua restrita às fontes e aos ativos já suportados; nenhum novo serviço ou chave de API.
+
 ## v0.9 — Cobertura de ações reais
 
 A consulta direta ao rastreador brasileiro solicita até 1.000 registros de ações em uma única requisição, dentro do [limite documentado da brapi](https://brapi.dev/docs/acoes/list). A quantidade retornada depende da fonte; o backend opcional permanece limitado a 200 e desativado. O painel [Ações pelo mundo](https://guilhermehrcst.github.io/PxEconomy/#acoes-globais) configura 60 símbolos de bolsas reais: 16 brasileiros, 24 americanos, 10 europeus e 10 da Ásia-Pacífico, via [Market Overview do TradingView](https://www.tradingview.com/widget-docs/widgets/watchlists/market-overview/). Não armazena cotações, não converte moedas, não fornece histórico exportável ao Research Lab e não amplia a carteira de operações. Dados dos EUA, Europa e Ásia seguem a cobertura e os atrasos das bolsas; China e Xetra/SIX podem fornecer apenas fechamento. Nenhuma chave ou serviço de infraestrutura novo. A disponibilidade de cada símbolo no widget não foi confirmada por teste de rede.

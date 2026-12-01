@@ -1,4 +1,4 @@
-# Research Lab 0.8 — prévia experimental
+# Research Lab 0.10 — prévia experimental
 
 Página independente da aplicação principal. Não modifica carteira, credenciais, backend ou ledger. O gráfico usa Canvas nativo e não substitui a biblioteca existente. Sem dependências externas novas, sem build e sem Vercel.
 
@@ -22,4 +22,4 @@ Validação local da v0.8: Node 22.16.0, 26/26 testes do Research Lab (`node --t
 
 ## Cobertura internacional (v0.9 do painel principal)
 
-O painel principal oferece uma lista ampliada da B3 e um widget oficial de ações brasileiras e estrangeiras. As cotações incorporadas não são transferidas para os cálculos deste laboratório, nem são usadas para ordens da carteira. O Research Lab continua restrito aos quatro ativos de histórico validados da brapi quando disponíveis.
+O painel principal oferece uma lista ampliada da B3 e um widget oficial de ações brasileiras e estrangeiras. As cotações incorporadas não são transferidas para os cálculos deste laboratório, nem são usadas para ordens da carteira. O acesso automatizado ao histórico do Research Lab continua restrito aos quatro ativos de teste da brapi quando disponíveis. A v0.10 acrescenta uma sessão isolada de históricos CSV autorizados, importados pelo usuário e processados localmente. Consulte [o contrato de dados e a validação](DATA-ENGINE.md) e [o formato de importação](csv-format.html).
