@@ -4,9 +4,13 @@ Um laboratório de código aberto para explorar mercados, estudar investimentos 
 
 **[Abrir o PxEconomy](https://guilhermehrcst.github.io/PxEconomy/)**
 
+## v0.5.1 — Confiabilidade das fontes
+
+O painel de fontes identifica consulta direta ou gateway, horário original e, quando aplicável, cache do servidor e prazo de nova tentativa. Respostas normalizadas do gateway são validadas por tipo de dado antes de chegar à interface; falhas removem os registros indisponíveis e não autorizam ordens. O cliente respeita `Retry-After` (até 24 horas). A carteira e os gráficos da v0.4 permanecem compatíveis.
+
 ## v0.5 — Backend opcional de dados
 
-A camada de API está preparada para Cloudflare Workers Free, com cache compartilhado e credenciais no servidor. **Ainda não está implantada ou ativada**; o site público permanece no modo direto da v0.4. Veja [guia de ativação e limites](backend/README.md). Não há dependência da Vercel.
+A camada de API está preparada para Cloudflare Workers Free, com cache compartilhado e credenciais no servidor. O Worker foi criado na Cloudflare, mas **o acesso público continua desativado** até a confirmação do plano e os testes de integração; o site permanece no modo direto. Veja [guia de ativação e limites](backend/README.md). Não há dependência da Vercel.
 
 ## v0.4 — Gráficos financeiros e simulação
 

@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createMarketService, GatewayError, RULES } from '../backend/market-service.js';
 import { validateGatewayBase, readGatewayEnvelope } from '../docs/gateway-client.js';
+import { parsePaperQuote } from '../docs/market-data.js';
 const start=Date.UTC(2026,11,1,0,0,0);
 function fixture(){
  const values=new Map();let time=start,calls=0,active=0,peak=0,fail=false,partial=false;
@@ -48,8 +49,10 @@ test('client accepts only explicit worker origin or local development',()=>{
  for(const v of ['https://evil.example','https://example.workers.dev/path','https://a:b@example.workers.dev','https://example.workers.dev/?token=bad','http://example.workers.dev'])assert.throws(()=>validateGatewayBase(v));
 });
 test('gateway contract preserves original data and rejects mismatched or future envelopes',()=>{
- const data={items:[{receivedAt:start}],errors:[],fetchedAt:start};
- assert.equal(readGatewayEnvelope({version:1,route:'paper-quotes',data},'paper-quotes',start+60000),data);
- assert.throws(()=>readGatewayEnvelope({version:1,route:'crypto',data},'paper-quotes',start));
- assert.throws(()=>readGatewayEnvelope({version:1,route:'paper-quotes',data:{...data,fetchedAt:start+300001}},'paper-quotes',start));
+ const q=parsePaperQuote('PETR4',{results:[{symbol:'PETR4',currency:'BRL',regularMarketPrice:32.17,regularMarketTime:new Date(start-1000).toISOString()}]},start);
+ const data={items:[q],errors:[],fetchedAt:start,source:'brapi.dev',sourceURL:'https://brapi.dev/docs/acoes',message:'Cotação'};
+ const packet={version:1,route:'paper-quotes',cache:'hit',data};
+ assert.deepEqual(readGatewayEnvelope(packet,'paper-quotes',start+60000),{...data,transport:{mode:'gateway',cache:'hit'}});
+ assert.throws(()=>readGatewayEnvelope({...packet,route:'crypto'},'paper-quotes',start));
+ assert.throws(()=>readGatewayEnvelope({...packet,data:{...data,fetchedAt:start+300001}},'paper-quotes',start));
 });

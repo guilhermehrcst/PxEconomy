@@ -1,4 +1,5 @@
 import { MARKET_API_BASE } from './api-config.js';
+import { validateGatewayData } from './gateway-contract.js';
 export function validateGatewayBase(value){
  if(value==='')return '';
  const url=new URL(value);
@@ -10,15 +11,15 @@ export function validateGatewayBase(value){
 }
 export function readGatewayEnvelope(payload,key,now=Date.now()){
  const data=payload?.data;
- if(payload?.version!==1||payload.route!==key||!data||!Array.isArray(data.items)||!Array.isArray(data.errors)||
-   !Number.isSafeInteger(data.fetchedAt)||data.fetchedAt<=0||data.fetchedAt>now+300000)
+ if(payload?.version!==1||payload.route!==key||!['hit','miss'].includes(payload.cache)||
+   !validateGatewayData(data,key,now))
    throw new Error('Resposta inválida do backend.');
- // Never reinterpret receipt time of a cached quote as a new market observation.
- return data;
+ // Preserve original quote and receipt times; metadata describes the transport.
+ return {...data,transport:{mode:'gateway',cache:payload.cache}};
 }
 export const usesMarketGateway=MARKET_API_BASE!=='';
 export async function fetchMarketGateway(key,fetchJSON){
  const base=validateGatewayBase(MARKET_API_BASE);
  if(!base)throw new Error('Backend ainda não configurado.');
- return readGatewayEnvelope(await fetchJSON(base+'/v1/'+key),key);
+ return readGatewayEnvelope(await fetchJSON(base+'/v1/'+key, { timeoutMs: 25_000 }),key);
 }

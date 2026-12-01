@@ -1,6 +1,6 @@
-# Backend de dados (v0.5 — preparado, ativação opcional)
+# Backend de dados (v0.5.1 — ativação opcional)
 
-A camada de dados pode ser executada em **Cloudflare Workers Free + Durable Objects SQLite**, independentemente do GitHub Pages. Não exige Vercel, Supabase, banco pago ou workflow do GitHub Actions. Não foi provisionada uma conta nem um Worker durante esta atualização. O frontend mantém a integração direta existente enquanto `docs/api-config.js` estiver vazio.
+A camada de dados pode ser executada em **Cloudflare Workers Free + Durable Objects SQLite**, independentemente do GitHub Pages. Não exige Vercel, Supabase, banco pago ou workflow do GitHub Actions. O Worker `pxeconomy-market-api` já foi criado; a rota pública está desativada enquanto se confirma o plano. Não foi contratada assinatura. O frontend mantém a integração direta existente enquanto `docs/api-config.js` estiver vazio.
 
 ## Arquitetura
 

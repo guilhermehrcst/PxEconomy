@@ -9,6 +9,7 @@
  */
 import { SYMBOLS, COMPANIES, priceCents, epoch, validSymbol, usable } from './paper-core.js';
 import { usesMarketGateway, fetchMarketGateway } from './gateway-client.js';
+import { retryDelayMs, retryUntil } from './request-policy.js';
 
 export const PAPER_SYMBOLS = SYMBOLS;
 export const isUsableQuote = usable;
@@ -37,6 +38,7 @@ async function cached(key, ttl, force, loader) {
   const now = Date.now();
   let entry = requestCache.get(key);
   if (entry?.pending) return clone(await entry.pending);
+  if (entry?.error && now < entry.retryAt) throw entry.error;
   if (entry && now - entry.startedAt < MINUTE) {
     if (entry.error) throw entry.error;
     return clone(entry.value);
@@ -51,14 +53,15 @@ async function cached(key, ttl, force, loader) {
     return value;
   }).catch(error => {
     entry.error = error;
+    entry.retryAt = retryUntil(error, entry.startedAt);
     throw error;
   }).finally(() => { entry.pending = null; });
   return clone(await entry.pending);
 }
 
-async function fetchJSON(url) {
+async function fetchJSON(url, { timeoutMs = 12_000 } = {}) {
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 12_000);
+  const timeout = setTimeout(() => controller.abort(), timeoutMs);
   try {
     const response = await fetch(url, {
       signal: controller.signal,
@@ -71,11 +74,14 @@ async function fetchJSON(url) {
         ? 'Limite de consultas da fonte atingido. Tente novamente mais tarde.'
         : `A fonte respondeu HTTP ${response.status}.`);
       error.status = response.status;
+      if (response.status === 429 || response.status === 503) {
+        error.retryAt = Date.now() + retryDelayMs(response.headers?.get?.('Retry-After'));
+      }
       throw error;
     }
     return await response.json();
   } catch (error) {
-    if (error.name === 'AbortError') throw new Error('A fonte não respondeu em 12 segundos.');
+    if (error.name === 'AbortError') throw new Error(`A fonte não respondeu em ${timeoutMs / 1000} segundos.`);
     throw error;
   } finally { clearTimeout(timeout); }
 }

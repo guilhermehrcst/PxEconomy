@@ -36,7 +36,7 @@ export function createMarketService({storage,load,now=Date.now}){
       return {data,cache:'miss'};
     }catch(error){
       const safe=error instanceof GatewayError?error:new GatewayError(503,'provider_unavailable');
-      const delay=Math.max(60,Math.min(3600,safe.retryAfter||60));
+      const delay=Math.max(60,Math.min(86400,safe.retryAfter||60));
       await storage.put('cache:'+key,{error:{status:safe.status,code:safe.code},expiresAt:now()+delay*1000});
       throw new GatewayError(safe.status,safe.code,delay);
     }

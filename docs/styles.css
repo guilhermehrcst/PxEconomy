@@ -106,3 +106,6 @@ dialog{padding:0;color:var(--ink);border:1px solid #e0e3e9;border-radius:16px;ma
  .chart-dialog .main-chart{min-height:80px}
  .chart-dialog .chart-source{padding-bottom:5px}
 }
+
+/* Market data transport status */
+.source-transport{border:1px solid var(--line);border-radius:10px;padding:15px 16px;margin:0 0 15px;background:#f8f9fc}.source-transport .eyebrow{display:block;margin-bottom:7px;font-size:10px;letter-spacing:.1em}.source-transport strong{display:block;font-size:15px;color:#131722}.source-transport p{margin:7px 0 0;color:var(--muted);font-size:12px;line-height:1.6;overflow-wrap:anywhere}

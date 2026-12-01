@@ -1,4 +1,5 @@
 import { createMarketService, GatewayError, knownRoute } from './market-service.js';
+import { retryDelayMs } from '../docs/request-policy.js';
 import { parseB3List, parsePaperQuote, parseMacroSeries, parseCrypto, PAPER_SYMBOLS } from '../docs/market-data.js';
 const DAY=86400000;
 const MAX_BYTES=2_000_000;
@@ -41,8 +42,8 @@ async function upstream(url,headers={}){
  try{
    const response=await fetch(url,{headers:{Accept:'application/json',...headers},signal:controller.signal,redirect:'error'});
    if(!response.ok){
-     const retry=Number(response.headers.get('Retry-After'));
-     throw new GatewayError(response.status===429?429:503,'provider_unavailable',Number.isFinite(retry)?Math.max(60,Math.min(3600,retry)):60);
+     const retry=Math.ceil(retryDelayMs(response.headers.get('Retry-After'))/1000);
+     throw new GatewayError(response.status===429?429:503,'provider_unavailable',Math.min(86400,retry));
    }
    const reader=response.body?.getReader();
    if(!reader)throw new GatewayError(503,'invalid_provider_data');
@@ -103,7 +104,7 @@ export default {
  async fetch(request,env){
    const origin=request.headers.get('Origin');
    if(origin&&!ORIGINS.has(origin))return json({version:1,error:'origin_not_allowed'},403);
-   const cors=origin?{'Access-Control-Allow-Origin':origin,'Vary':'Origin'}:{'Vary':'Origin'};
+   const cors=origin?{'Access-Control-Allow-Origin':origin,'Access-Control-Expose-Headers':'Retry-After','Vary':'Origin'}:{'Vary':'Origin'};
    const reply=response=>{const headers=new Headers(response.headers);for(const [k,v] of Object.entries(cors))headers.set(k,v);return new Response(response.body,{status:response.status,headers});};
    if(request.method==='OPTIONS')return new Response(null,{status:204,headers:{...cors,'Access-Control-Allow-Methods':'GET, OPTIONS','Access-Control-Max-Age':'600','Cache-Control':'no-store'}});
    if(request.method!=='GET')return reply(json({version:1,error:'method_not_allowed'},405,{Allow:'GET, OPTIONS'}));

@@ -4,6 +4,7 @@ import { renderSparkline, renderMacroChart } from './charts.js';
 import { renderFinancialChart } from './financial-chart.js';
 import { ARTICLES } from './learning.js';
 import { initWidgets } from './widgets.js';
+import { usesMarketGateway } from './gateway-client.js';
 
 const $ = id => document.getElementById(id);
 const $$ = selector => [...document.querySelectorAll(selector)];
@@ -385,14 +386,16 @@ function renderSources() {
   const sources=Object.values(state.sources),loading=sources.some(item=>item.status==='loading'),ok=sources.filter(item=>['ok','partial'].includes(item.status)).length;
   $('connection-label').textContent=loading?'Conectando fontes':`${ok} de ${sources.length} fontes disponíveis`;
   const newest=Math.max(0,...sources.map(s=>s.data?.fetchedAt||0));$('updated-label').textContent=loading?'Consultando dados públicos…':newest?`Última consulta · ${dateTime.format(newest)} BRT`:'Fontes indisponíveis · tente atualizar';
+  $('data-transport').textContent=usesMarketGateway?'API PxEconomy · cache compartilhado':'Conexão direta · fontes públicas';
+  $('data-transport-detail').textContent=usesMarketGateway?'As respostas passam pelo servidor. A data exibida continua sendo a da consulta original à fonte.':'O site consulta os fornecedores no próprio navegador. A API PxEconomy não está ativada.';
   const target=$('source-status-list');target.replaceChildren();
-  for(const source of sources){const row=el('div','source-status-row'),heading=el('h3','',source.label),status=source.status==='loading'?'Consultando':source.status==='ok'?'Disponível':source.status==='partial'?'Parcial':'Indisponível';heading.append(el('span','',status));row.append(heading,el('p','',source.status==='error'?source.error:source.data?.message||'Solicitando dados à fonte pública.'));if(source.data)row.append(el('p','',`Consulta: ${fullDateTime.format(source.data.fetchedAt)} · ${source.data.items.length} registros.`));const link=el('a','','Sobre esta fonte');link.href=source.url;link.target='_blank';link.rel='noopener noreferrer';row.append(link);target.append(row);}
+  for(const source of sources){const row=el('div','source-status-row'),heading=el('h3','',source.label),status=source.status==='loading'?'Consultando':source.status==='ok'?'Disponível':source.status==='partial'?'Parcial':'Indisponível';heading.append(el('span','',status));row.append(heading,el('p','',source.status==='error'?source.error:source.data?.message||'Solicitando dados à fonte pública.'));if(source.data){const transport=source.data.transport;const via=transport?.mode==='gateway'?(transport.cache==='hit'?' · resposta do cache do servidor':' · consulta ao fornecedor via servidor'):' · consulta direta';row.append(el('p','',`Consulta à fonte: ${fullDateTime.format(source.data.fetchedAt)} · ${source.data.items.length} registros${via}.`));}if(source.retryAt>Date.now())row.append(el('p','',`Nova tentativa após ${fullDateTime.format(source.retryAt)}.`));const link=el('a','','Sobre esta fonte');link.href=source.url;link.target='_blank';link.rel='noopener noreferrer';row.append(link);target.append(row);}
   const failed=sources.filter(item=>item.status==='error');$('market-status').textContent=loading?'Conectando as fontes de dados. Os painéis serão preenchidos à medida que as respostas chegarem.':failed.length?`${failed.map(s=>s.label).join('; ')} indisponível. Os campos sem resposta permanecem vazios. Veja os detalhes em “Fontes de dados”.`:'Fontes identificadas e consultas concluídas. Preços podem estar atrasados; a hora da consulta não é a hora da cotação.';
 }
 async function loadProvider(key,loader,onSuccess,onFailure) {
   const source=state.sources[key];source.status='loading';renderSources();
-  try {const data=await loader();source.data=data;source.status=data.errors.length?'partial':'ok';source.error='';onSuccess(data);}
-  catch(error){source.status='error';source.error=error.message||'Falha de conexão.';onFailure?.();}
+  try {const data=await loader();source.data=data;source.status=data.errors.length?'partial':'ok';source.error='';source.retryAt=0;onSuccess(data);}
+  catch(error){source.status='error';source.data=null;source.error=error.message||'Falha de conexão.';source.retryAt=Number.isFinite(error.retryAt)?error.retryAt:0;onFailure?.();}
   finally{renderSources();}
 }
 async function refreshQuotes(force=true) {
@@ -401,14 +404,14 @@ async function refreshQuotes(force=true) {
   renderChart();renderStockTrends();renderPortfolio();renderMarketLeaders();renderScreener();setTimeout(()=>button.disabled=false,60000);
 }
 async function refreshMacro(force=true) {
-  $('refresh-macro').disabled=true;await loadProvider('macro',()=>fetchMacroSeries({force}),data=>{state.macro=new Map(data.items.map(item=>[item.id,item]));renderMacro();},()=>renderMacro());setTimeout(()=>$('refresh-macro').disabled=false,60000);
+  $('refresh-macro').disabled=true;await loadProvider('macro',()=>fetchMacroSeries({force}),data=>{state.macro=new Map(data.items.map(item=>[item.id,item]));renderMacro();},()=>{state.macro.clear();renderMacro();});setTimeout(()=>$('refresh-macro').disabled=false,60000);
 }
 async function refreshAll(force=false) {
   if(state.refreshBusy||force&&Date.now()-state.refreshAt<60000)return;state.refreshBusy=true;state.refreshAt=Date.now();$('refresh-all').disabled=true;
   await Promise.allSettled([
     refreshQuotes(force),
-    loadProvider('b3',()=>fetchB3List({limit:200,force}),data=>{state.b3=data.items;renderB3();},()=>renderB3()),
-    loadProvider('crypto',()=>fetchCrypto({force}),data=>{state.crypto=data.items;renderCrypto();},()=>renderCrypto()),
+    loadProvider('b3',()=>fetchB3List({limit:200,force}),data=>{state.b3=data.items;renderB3();},()=>{state.b3=[];renderB3();}),
+    loadProvider('crypto',()=>fetchCrypto({force}),data=>{state.crypto=data.items;renderCrypto();},()=>{state.crypto=[];renderCrypto();}),
     refreshMacro(force)
   ]);
   state.refreshBusy=false;setTimeout(()=>$('refresh-all').disabled=false,Math.max(0,60000-(Date.now()-state.refreshAt)));
