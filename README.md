@@ -4,6 +4,12 @@ Um laboratório de código aberto para explorar mercados, estudar investimentos 
 
 **[Abrir o PxEconomy](https://guilhermehrcst.github.io/PxEconomy/)**
 
+## v0.14 — Quantitative Lab
+
+O [laboratório quantitativo](https://guilhermehrcst.github.io/PxEconomy/quant/) executa backtests de um ativo com médias móveis, momentum e RSI de Wilder, exposição integral ou caixa, custos proporcionais em pontos-base e benchmark buy-and-hold na mesma janela. Sinal de um fechamento só altera a posição no fechamento da observação seguinte; o retorno intermediário pertence à posição anterior. Curvas de índice base 100, drawdown, volatilidade anualizada, excesso de retorno, exposição e registro de execuções. O módulo começa em demonstração explicitamente fictícia, aceita CSV diário autorizado pelo importador existente e consulta o provedor histórico B3 somente por ação do usuário. Falhas não usam preços fictícios como substitutos. Não é uma estratégia validada fora da amostra, nem simulação de ordens executáveis ou previsão. Nenhum acesso ao ledger, arquivo enviado ao servidor ou uso da Alpha Vantage. Consulte [metodologia e limites](docs/quant/README.md).
+
+Validação local: 16 testes novos e 86 anteriores disponíveis, 102/102; Chromium offline em quatro resoluções com respostas controladas do provedor. Os arquivos testados foram conferidos por hashes Git. A suíte integral do repositório, WebKit, entrega HTTP e provedor real permanecem pendentes de validação. Nenhuma dependência ou infraestrutura adicional.
+
 ## v0.13 — Portfolio Intelligence
 
 O [painel de inteligência de carteira](https://guilhermehrcst.github.io/PxEconomy/portfolio/) lê o ledger virtual existente em modo somente leitura, reutilizando o motor contábil e a validação de preços. Calcula patrimônio marcado a mercado, retorno sobre o capital inicial, resultado realizado e não realizado, alocação com caixa, exposição setorial e concentração HHI sem caixa. A comparação histórica usa uma cesta fixa das posições atuais em datas comuns à referência; não reconstrói a rentabilidade real do histórico da conta. O cenário de rebalanceamento distribui valores monetários por metas percentuais, sem gerar ordens. Cotações ausentes ou expiradas bloqueiam os totais. As classificações setoriais são descritivas. Consulte [metodologia e limites](docs/portfolio/README.md).
