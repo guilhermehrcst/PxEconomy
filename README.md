@@ -4,6 +4,12 @@ Um laboratório de código aberto para explorar mercados, estudar investimentos 
 
 **[Abrir o PxEconomy](https://guilhermehrcst.github.io/PxEconomy/)**
 
+## v0.13 — Portfolio Intelligence
+
+O [painel de inteligência de carteira](https://guilhermehrcst.github.io/PxEconomy/portfolio/) lê o ledger virtual existente em modo somente leitura, reutilizando o motor contábil e a validação de preços. Calcula patrimônio marcado a mercado, retorno sobre o capital inicial, resultado realizado e não realizado, alocação com caixa, exposição setorial e concentração HHI sem caixa. A comparação histórica usa uma cesta fixa das posições atuais em datas comuns à referência; não reconstrói a rentabilidade real do histórico da conta. O cenário de rebalanceamento distribui valores monetários por metas percentuais, sem gerar ordens. Cotações ausentes ou expiradas bloqueiam os totais. As classificações setoriais são descritivas. Consulte [metodologia e limites](docs/portfolio/README.md).
+
+Validação local: 15 testes novos e 71 anteriores disponíveis (86/86); Chromium em quatro resoluções, com cotações e armazenamento controlados, sem rede e sem escritas. O núcleo contábil original foi preservado. A entrega HTTP, a integração real com provedores e armazenamento, WebKit e a suíte integral não foram validados. Nenhuma dependência, infraestrutura ou alteração na Alpha Vantage.
+
 ## v0.12 — Fundamental Research
 
 O [painel de fundamentos](https://guilhermehrcst.github.io/PxEconomy/fundamentals/) apresenta recortes anuais consolidados, transcritos dos documentos públicos de Apple (FY2024–2026), Microsoft (FY2024–2026) e Petrobras (FY2023–2025, em USD). Identifica moeda, norma contábil, data fiscal e documento de origem. Permite explorar demonstrações de resultados, balanços, fluxos de caixa, margens, ROE, ROA, liquidez corrente e passivo sobre ativo. Múltiplos P/L, P/VP e P/S são cenários manuais a partir de um valor de mercado hipotético, não cotações. Importação local de demonstrações anuais JSON normalizadas (até 10 exercícios e 8 empresas adicionais), sem transmissão ou persistência. Ausências de dados não viram zero. Veja [contrato e metodologia](docs/fundamentals/FORMAT.md). Os dados não são atualizados automaticamente, não alimentam ordens e não usam a Alpha Vantage. A CVM e a SEC são referências de documentos, não novos conectores automáticos.

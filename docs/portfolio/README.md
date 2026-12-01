@@ -1,0 +1,15 @@
+# Portfolio Intelligence 0.13
+
+Read-only companion to the existing paper-trading ledger. The page uses the same `pxeconomy.paper.v1`, `replay()` and `usable()` contracts as the main simulator. An absent storage record means the original initial cash; invalid or inaccessible records fail closed. No storage writes, execution, external accounts, deposits, or real orders. Quotes are requested only on user action, through the existing `fetchPaperQuotes()` adapter; the optional gateway and Alpha Vantage remain unchanged. Refresh failures clear marks. Local rendering rechecks validity at focus, storage changes and once per visible minute.
+
+## Calculations
+
+All amounts are integer BRL cents. Current position value is quantity times usable quote, and open result is value minus replayed cost basis. Aggregate equity = cash + invested marks; profit = equity - initial capital; return = profit / initial capital. If any held position is missing or stale, aggregate valuation, returns, concentration, scenario and chart are unavailable. Realized result and cash still come from replay. Weights include cash; sector weights and HHI (sum of squared invested weights, range 0–1) exclude it. Effective positions = 1 / HHI; HHI and effective count are undefined without invested positions. Sector labels are descriptive categories for the four original supported companies, not an official exchange classification.
+
+Historical comparison holds today's quantities and cash constant at common UTC dates in the provider's daily close histories, starting both series at 100. The reference is one of the four supported shares, not a market index. At least two dates, valid nonconflicting history and usable quotes for all required symbols are needed. It does not reconstruct actual account performance, include cash interest, add dividends, infer split adjustments, or predict returns. Provider history is limited to its available observations.
+
+The rebalance form accepts five target percentages with two decimal places; integer basis points must sum to 10,000. Monetary targets for stocks are floored in cents, leaving residual cents in cash. This is a hypothetical allocation, not a whole-share or executable order plan. The scenario does not estimate fees or require prices for currently unheld target stocks. No changes are saved.
+
+## Verification
+
+15 new unit tests passed; the available local regression subset included 71 previous tests and passed as well. The copied paper-core file matched the upstream Git blob. The browser harness `python tests/portfolio-browser.py` ran Chromium at 1440, 820, 390 and 320 px using an inline bundle of the actual sources with controlled synthetic quote and storage boundaries: no network, no writes, no page errors, no horizontal document overflow. Tested marks, scenario, common-date benchmark, stale quotes, provider failure, malformed ledger and empty ledger. The preview is explicitly fictional. Hosted ESM delivery, actual browser storage permissions, real quotes, WebKit and the complete upstream test suite are not established by this harness.
