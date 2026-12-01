@@ -4,6 +4,10 @@ Um laboratório de código aberto para explorar mercados, estudar investimentos 
 
 **[Abrir o PxEconomy](https://guilhermehrcst.github.io/PxEconomy/)**
 
+## v0.11 — Advanced Charting
+
+O [Research Lab](https://guilhermehrcst.github.io/PxEconomy/research/) acrescenta navegação pelo histórico, zoom com janela limitada, modo Foco e desenhos ancorados em fechamentos observados: níveis horizontais, linhas de tendência e retrações de Fibonacci. Cada ativo possui até 32 desenhos em memória, com desfazer e limpar, sem persistência ou envio ao provedor. Os desenhos são anotações escolhidas pelo usuário, não sinais de negociação. Veja [metodologia, controles e validação](docs/research/ADVANCED-CHARTING.md). O motor de importação CSV, as fontes anteriores e a carteira simulada permanecem independentes; não há nova API de dados nem ativação da Alpha Vantage.
+
 ## v0.10 — Market Data Engine
 
 O [Research Lab](https://guilhermehrcst.github.io/PxEconomy/research/) aceita importação local de históricos diários CSV autorizados, incluindo ativos internacionais, com até 5.000 observações por arquivo e oito ativos por sessão. Moeda/unidade de cotação, bolsa:ticker, base de preços e fonte declarada são obrigatórias. O motor valida datas, preços, OHLCV, duplicatas e compatibilidade das comparações. Os arquivos ficam em memória no navegador, não são enviados, persistidos ou usados para ordens do simulador. Não é uma nova API de cotações nem autentica a procedência do conteúdo. Veja [formato](docs/research/csv-format.html), [contrato e validação](docs/research/DATA-ENGINE.md). A integração automática continua restrita às fontes e aos ativos já suportados; nenhum novo serviço ou chave de API.

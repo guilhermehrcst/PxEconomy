@@ -1,0 +1,16 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as t from '../docs/research/chart-tools.mjs';
+const rows=[{day:'2026-01-02',close:100},{day:'2026-01-05',close:120},{day:'2026-01-06',close:90},{day:'2026-01-07',close:110}];
+test('historical window uses an exclusive end offset',()=>assert.deepEqual(t.chartWindow(100,22,10),{start:68,end:90,count:22,offset:10}));
+test('historical window clamps overscroll without losing observations',()=>assert.deepEqual(t.chartWindow(100,22,1000),{start:0,end:22,count:22,offset:78}));
+test('all observations and empty history have stable bounds',()=>{assert.deepEqual(t.chartWindow(5,0,50),{start:0,end:5,count:5,offset:0});assert.deepEqual(t.chartWindow(0,22,0),{start:0,end:0,count:0,offset:0});});
+test('zoom preserves historical right edge until constrained by earliest date',()=>{assert.deepEqual(t.zoomWindow(100,20,30,.5),{start:60,end:70,count:10,offset:30});assert.deepEqual(t.zoomWindow(100,20,80,2),{start:0,end:40,count:40,offset:60});});
+test('zoom can reach whole history and cannot shrink below ten observations',()=>{assert.equal(t.zoomWindow(100,10,0,.5).count,10);assert.equal(t.zoomWindow(100,90,0,2).count,100);assert.equal(t.zoomWindow(4,4,0,.5).count,4);});
+test('horizontal drawing snaps to a known closing price',()=>{const d=t.createDrawing('level',rows,1);assert.deepEqual(d,{kind:'level',a:{day:'2026-01-05',price:120},b:null});});
+test('two point drawing rejects missing or identical dates',()=>{assert.equal(t.createDrawing('trend',rows,0,0),null);assert.equal(t.createDrawing('fib',rows,0,5),null);assert.equal(t.createDrawing('other',rows,0,1),null);});
+test('trend anchors survive changed visible window without moving to another date',()=>{const d=t.createDrawing('trend',rows,0,3);assert.deepEqual(t.projectDrawing(d,rows,1,3),[{x1:-1,y1:100,x2:2,y2:110,label:''}]);});
+test('level spans the visible price pane',()=>{const d=t.createDrawing('level',rows,1);assert.deepEqual(t.projectDrawing(d,rows,1,3),[{x1:-.5,y1:120,x2:1.5,y2:120,label:'Nível'}]);});
+test('Fibonacci retracement is measured from the second anchor toward the first',()=>{const d=t.createDrawing('fib',rows,0,1),levels=t.projectDrawing(d,rows,0,4);assert.equal(levels.length,7);assert.equal(levels[0].y1,120);assert.equal(levels.at(-1).y1,100);assert.equal(levels.find(p=>p.label==='50%').y1,110);assert.equal(levels[0].x1,0);assert.equal(levels[0].x2,1);});
+test('reverse Fibonacci anchors preserve direction',()=>{const d=t.createDrawing('fib',rows,1,0),levels=t.projectDrawing(d,rows,0,4);assert.equal(levels[0].y1,100);assert.equal(levels.at(-1).y1,120);});
+test('drawings with missing historical dates never attach to a different observation',()=>{const d=t.createDrawing('trend',rows,0,3);assert.deepEqual(t.projectDrawing(d,rows.slice(1),0,3),[]);});
