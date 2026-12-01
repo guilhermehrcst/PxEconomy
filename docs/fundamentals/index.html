@@ -1,6 +1,18 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>PxEconomy | Fundamental Research</title><link rel="stylesheet" href="styles.css"></head><body>
-<header><div class="brand"><span class="mark">PX</span> PxEconomy <small> / Research</small></div><nav aria-label="Navegação"><a href="../">Painel</a><a href="../research/">Gráficos</a><button id="theme" type="button" aria-label="Alternar tema" aria-pressed="false">Tema</button></nav></header>
-<main><section class="intro"><div><p class="eyebrow">EQUITY RESEARCH / 0.12</p><h1>Fundamentos</h1><p>Resultados, balanços e geração de caixa a partir de demonstrações anuais.</p></div><span class="tag">Histórico contábil · sem tempo real</span></section>
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>PxEconomy | Fundamental Research</title><link rel="stylesheet" href="styles.css"><!-- px-platform:style:start -->
+<link rel="stylesheet" href="../platform/shell.css">
+<!-- px-platform:style:end -->
+</head><body class="px-lab">
+<!-- px-platform:skip:start -->
+<a class="px-skip" href="#px-content">Pular para o conteúdo</a>
+<!-- px-platform:skip:end -->
+
+<!-- px-platform:header:start -->
+<header class="px-lab-header"><div class="px-topbar"><a href="../" class="px-brand" aria-label="PxEconomy, voltar ao painel"><svg viewBox="0 0 40 32" width="34" height="28" aria-hidden="true"><path d="M2 27V8L16 1l11 7-8 6-7-4v8z" fill="currentColor"/><path d="m16 22 10-8 12-9v10L25 28z" fill="currentColor"/><path d="m28 20 10 7v5l-15-9z" fill="#4d7bff"/></svg><span>PxEconomy</span></a><span class="px-module-title">Fundamental Research</span><div class="px-header-actions"><span class="px-release">PLATFORM 0.17</span><button id="theme" class="px-theme" type="button" aria-pressed="false" aria-label="Alternar tema" title="Alternar tema"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M20.8 14.4A9 9 0 0 1 9.6 3.2 9 9 0 1 0 20.8 14.4Z"/></svg><span>Tema</span></button></div></div></header>
+<!-- px-platform:header:end -->
+<!-- px-platform:nav:start -->
+<nav class="px-module-nav" aria-label="Módulos do PxEconomy"><a href="../">Mercados</a><a href="../research/">Gráficos</a><a href="../fundamentals/" aria-current="page">Fundamentos</a><a href="../portfolio/">Carteira</a><a href="../quant/">Quant Lab</a><a href="../risk/">Risco</a><a href="../economy/">Economia</a></nav>
+<!-- px-platform:nav:end -->
+<main id="px-content" tabindex="-1"><section class="intro"><div><p class="eyebrow">EQUITY RESEARCH / 0.12</p><h1>Fundamentos</h1><p>Resultados, balanços e geração de caixa a partir de demonstrações anuais.</p></div><span class="tag">Histórico contábil · sem tempo real</span></section>
 <section class="controls panel" aria-label="Selecionar empresa"><div><label for="company">Empresa</label><select id="company"></select></div><div><label for="period">Exercício fiscal</label><select id="period"></select></div><div class="identity"><strong id="identity">—</strong><span id="meta">—</span></div></section>
 <section class="metrics" id="metrics" aria-label="Indicadores do exercício"></section>
 <div class="workspace"><section class="panel chart"><div class="head"><div><p class="eyebrow">DESEMPENHO HISTÓRICO</p><h2>Resultados anuais</h2></div><label class="chart-control" for="chart-field">Série<select id="chart-field"><option value="revenue">Receita</option><option value="net">Lucro líquido</option><option value="operating">Lucro operacional</option><option value="fcf">Caixa livre simplificado</option></select></label></div><div id="history" class="history" role="group" aria-label="Histórico de resultados"></div><p class="note" id="chart-note"></p></section>

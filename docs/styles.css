@@ -155,3 +155,6 @@ dialog{padding:0;color:var(--ink);border:1px solid #e0e3e9;border-radius:16px;ma
 .chart-dialog .chart-card{height:calc(100dvh - 40px);max-height:none}
 .chart-dialog .chart-card .main-chart{min-height:160px}
 @media(max-height:520px){.chart-dialog .chart-card{height:max(390px,calc(100dvh - 20px))}.chart-dialog .chart-card .main-chart{min-height:160px}.chart-dialog{overflow:auto}.chart-dialog .chart-readout{min-height:24px}}
+
+/* Keep the market toolbar usable at 320px without hiding controls. */
+@media(max-width:370px){.topbar{gap:4px}.topbar .brand{font-size:16px;gap:5px}.topbar .brand-mark{width:24px}.topbar .search-launch{min-width:26px;flex-basis:26px}.topbar .header-actions{gap:4px}.topbar .header-cta{min-width:82px;padding-inline:5px}.topbar .header-cta strong{font-size:10px}.topbar .header-cta span{font-size:8px}}

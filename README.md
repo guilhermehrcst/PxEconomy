@@ -4,6 +4,12 @@ Um laboratório de código aberto para explorar mercados, estudar investimentos 
 
 **[Abrir o PxEconomy](https://guilhermehrcst.github.io/PxEconomy/)**
 
+## v0.17 — Platform Consolidation
+
+O painel de mercados e os seis laboratórios passam a compartilhar uma navegação estática com sete destinos, seleção da página ativa, atalho de teclado para o conteúdo e um conjunto de tokens visuais comuns. As rotas e os motores financeiros permanecem independentes; os controles de tema já existentes continuam disponíveis. Corrigido o transbordamento do cabeçalho principal em telas estreitas. O gerador `node scripts/sync-platform.mjs` mantém o HTML sincronizado e o modo `--check` detecta divergências. Não há dependência de JavaScript para a navegação nem etapa adicional de build. Consulte [arquitetura e limites](docs/platform/README.md).
+
+Validação local: 125/125 testes disponíveis (8 novos); inicialização e navegação das sete telas em quatro resoluções (28 combinações) no Chromium offline, com ES modules, armazenamento em memória e rede externa bloqueada; links estáticos presentes com JavaScript desativado. Sete arquivos de teste anteriores não foram recuperados localmente. HTTP real, WebKit, provedores externos e produção ainda precisam de verificação. Nenhum novo serviço, dependência ou recurso da Vercel.
+
 ## v0.16 — Economic Intelligence
 
 O [painel macroeconômico](https://guilhermehrcst.github.io/PxEconomy/economy/) apresenta um recorte de 40 observações oficiais, arredondadas e identificadas por ano e país, consultadas em 01/12/2026 nas páginas do World Development Indicators. Oito economias; seis indicadores anuais consultáveis na API v2 (PIB nominal, crescimento real, PIB per capita, inflação, desemprego e dívida do governo central); três séries independentes do BCB (Meta Selic, IPCA mensal e PTAX venda). Comparações no mesmo ano, lacunas explícitas, importação JSON local e consulta voluntária sem chave, cache de sessão e intervalo mínimo de consulta. A dívida não integra o recorte inicial. Nenhuma alteração no ledger, Alpha Vantage ou infraestrutura. Consulte [fontes, metodologia e limites](docs/economy/README.md).
