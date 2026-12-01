@@ -1,0 +1,26 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { annualURL, parseAnnual, compareYear, history, bcbURL, parseBCB } from '../docs/economy/engine.mjs';
+const code='NY.GDP.MKTP.KD.ZG';
+const rec=(countryiso3code,date,value,id=code)=>({countryiso3code,date,indicator:{id},value,obs_status:''});
+const pack=(rows,extra={})=>[{page:1,pages:1,total:rows.length,lastupdated:'2026-09-01',...extra},rows];
+const parse=p=>parseAnnual(p,code,2025);
+test('allowlisted annual query is bounded, uses one source and no key',()=>{const u=new URL(annualURL(code,2025));assert.equal(u.origin,'https://api.worldbank.org');assert.equal(u.pathname,'/v2/country/BRA;USA;CHN;DEU;JPN;IND;GBR;MEX/indicator/'+code);assert.equal(u.searchParams.get('date'),'2000:2025');assert.equal(u.searchParams.get('source'),'2');assert.equal(u.searchParams.get('format'),'json');assert.equal(u.searchParams.has('api_key'),false);});
+test('reject arbitrary paths and impossible periods',()=>{assert.throws(()=>annualURL('../../x',2025));assert.throws(()=>annualURL(code,1999));});
+test('retains actual zero, negative and missing values separately',()=>{const d=parse(pack([rec('BRA','2025',0),rec('USA','2025',-2),rec('CHN','2025',null)]));assert.deepEqual(compareYear(d,2025).slice(0,3).map(r=>r.value),[0,-2,null]);assert.equal(compareYear(d,2024).every(r=>r.value===null),true);});
+test('history preserves missing years instead of connecting gaps',()=>{const d=parse(pack([rec('BRA','2022',2),rec('BRA','2024',4)]));assert.deepEqual(history(d,'BRA').filter(r=>r.year>=2022&&r.year<=2024),[{year:2022,value:2},{year:2023,value:null},{year:2024,value:4}]);});
+test('comparison never substitutes a prior year',()=>{const d=parse(pack([rec('USA','2024',4),rec('BRA','2025',2)]));assert.equal(compareYear(d,2025).find(r=>r.country==='USA').value,null);});
+test('conflicting duplicate observations fail closed',()=>assert.throws(()=>parse(pack([rec('BRA','2025',1),rec('BRA','2025',2)]))));
+test('identical duplicates collapse without changing zero',()=>{const d=parse(pack([rec('BRA','2025',0),rec('BRA','2025',0)]));assert.equal(d.records.length,1);assert.equal(d.records[0].value,0);});
+test('incomplete page or error response rejected',()=>{assert.throws(()=>parse(pack([rec('BRA','2025',2)],{pages:2})));assert.throws(()=>parse([{message:[{id:'120'}]}]));assert.throws(()=>parse(pack([rec('BRA','2025',2)],{total:2})));});
+test('foreign indicator, aggregates and unsupported dates rejected',()=>{for(const r of [rec('WLD','2025',1),rec('BRA','2025',1,'other'),rec('BRA','2026',1),rec('BRA','2025-01',1)])assert.throws(()=>parse(pack([r])));});
+test('do not coerce strings, booleans, infinity, or impossible unemployment',()=>{for(const v of ['0',true,Infinity,NaN])assert.throws(()=>parse(pack([rec('BRA','2025',v)])));assert.throws(()=>parseAnnual(pack([rec('BRA','2025',101,'SL.UEM.TOTL.ZS')]),'SL.UEM.TOTL.ZS',2025));});
+test('BCB query uses only selected SGS id and a bounded date window',()=>{const u=new URL(bcbURL('selic','2026-12-01'));assert.equal(u.origin,'https://api.bcb.gov.br');assert.equal(u.pathname,'/dados/serie/bcdata.sgs.432/dados');assert.equal(u.searchParams.get('dataFinal'),'01/12/2026');assert.equal(u.searchParams.get('dataInicial'),'01/12/2024');assert.throws(()=>bcbURL('not-allowed','2026-12-01'));});
+test('BCB parser sorts chronological dates and preserves negative monthly IPCA',()=>{const d=parseBCB([{data:'01/11/2026',valor:'-0.20'},{data:'01/10/2026',valor:'0.00'}],'ipca','2026-12-01');assert.deepEqual(d,[{day:'2026-10-01',value:0},{day:'2026-11-01',value:-.2}]);});
+test('BCB rejects invalid calendars, future dates, nonnumeric prices and conflicts',()=>{for(const bad of [[{data:'31/02/2026',valor:'1'}],[{data:'02/12/2026',valor:'1'}],[{data:'01/12/2026',valor:' ' }],[{data:'01/11/2026',valor:'0'}],[{data:'01/11/2026',valor:'5'},{data:'01/11/2026',valor:'6'}]])assert.throws(()=>parseBCB(bad,'usd','2026-12-01'));});
+
+import { getPublicJSON } from '../docs/economy/request.mjs';
+import { snapshot } from '../docs/economy/snapshot.mjs';
+test('reference snapshot retains US inflation year 2024 and no invented fiscal value',()=>{const d=snapshot('FP.CPI.TOTL.ZG');assert.equal(compareYear(d,2025).find(r=>r.country==='USA').value,null);assert.equal(compareYear(d,2024).find(r=>r.country==='USA').value,2.9);assert.equal(snapshot('GC.DOD.TOTL.GD.ZS').records.length,0);});
+test('public request has no credentials, does not follow redirects and parses JSON',async()=>{let options;const result=await getPublicJSON(annualURL(code,2025),async(_,o)=>{options=o;return new Response('[1,2]',{headers:{'Content-Type':'application/json'}})});assert.deepEqual(result,[1,2]);assert.equal(options.credentials,'omit');assert.equal(options.redirect,'error');assert.equal(options.referrerPolicy,'no-referrer');});
+test('non-allowlisted hosts, HTTP errors and oversize payloads fail closed',async()=>{await assert.rejects(getPublicJSON('https://example.org/x',async()=>{throw Error('unexpected network')}),/Fonte/);await assert.rejects(getPublicJSON(annualURL(code,2025),async()=>new Response('{}',{status:429})),/429/);await assert.rejects(getPublicJSON(annualURL(code,2025),async()=>new Response('x'.repeat(2_000_001))),/2 MB/);});

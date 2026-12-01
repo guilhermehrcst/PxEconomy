@@ -4,6 +4,12 @@ Um laboratório de código aberto para explorar mercados, estudar investimentos 
 
 **[Abrir o PxEconomy](https://guilhermehrcst.github.io/PxEconomy/)**
 
+## v0.16 — Economic Intelligence
+
+O [painel macroeconômico](https://guilhermehrcst.github.io/PxEconomy/economy/) apresenta um recorte de 40 observações oficiais, arredondadas e identificadas por ano e país, consultadas em 01/12/2026 nas páginas do World Development Indicators. Oito economias; seis indicadores anuais consultáveis na API v2 (PIB nominal, crescimento real, PIB per capita, inflação, desemprego e dívida do governo central); três séries independentes do BCB (Meta Selic, IPCA mensal e PTAX venda). Comparações no mesmo ano, lacunas explícitas, importação JSON local e consulta voluntária sem chave, cache de sessão e intervalo mínimo de consulta. A dívida não integra o recorte inicial. Nenhuma alteração no ledger, Alpha Vantage ou infraestrutura. Consulte [fontes, metodologia e limites](docs/economy/README.md).
+
+Validação: 16 novos testes e 86 regressões recuperadas localmente, 102/102 aprovados; Chromium offline em quatro resoluções com respostas controladas. A integração real WDI/SGS, CORS, WebKit, suíte completa e execução em produção ainda precisam de validação. Sem novas dependências.
+
 ## v0.15 — Risk Engine
 
 O [laboratório de risco](https://guilhermehrcst.github.io/PxEconomy/risk/) calcula VaR e Expected Shortfall históricos, volatilidade, drawdown, Sharpe, Sortino, matriz de correlação de até oito ativos e testes de estresse ponderados. Monte Carlo por bootstrap empírico com semente reproduzível, 1.000 ou 5.000 trajetórias e horizontes de 1, 5, 21 ou 63 intervalos observados. Alinhamento por datas comuns, pesos não negativos e caixa residual sem rendimento. Amostras insuficientes não produzem estimativas históricas de cauda; valores negativos de perda representam ganhos. O cenário presume pesos constantes e não simula a evolução da carteira real. Demonstração fictícia explícita, CSV autorizado local ou consulta voluntária ao provedor histórico existente da B3. Nenhuma alteração na carteira, nenhuma integração com Alpha Vantage ou novo serviço. Consulte [metodologia e limitações](docs/risk/README.md).
