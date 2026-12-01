@@ -1,5 +1,7 @@
 /** Official TradingView embeds, loaded once when requested or near the viewport. */
+import { stockWidgetConfig } from './stock-coverage.mjs';
 export const WIDGET_CONFIG = Object.freeze({
+  stocks: stockWidgetConfig(),
   news: {
     script: 'https://s3.tradingview.com/external-embedding/embed-widget-timeline.js',
     title: 'Notícias internacionais em inglês — TradingView',
@@ -222,7 +224,7 @@ export function loadWidget(host) {
   return state.promise;
 }
 
-/** Initialize the three static hosts. Returns an optional teardown function. */
+/** Initialize recognized static hosts. Returns an optional teardown function. */
 export function initWidgets(root = document) {
   const hosts = [...root.querySelectorAll('[data-widget]')].filter(host => WIDGET_CONFIG[host.dataset.widget]);
   const owned = hosts.map(prepare);

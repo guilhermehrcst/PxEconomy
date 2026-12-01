@@ -4,6 +4,10 @@ Um laboratório de código aberto para explorar mercados, estudar investimentos 
 
 **[Abrir o PxEconomy](https://guilhermehrcst.github.io/PxEconomy/)**
 
+## v0.9 — Cobertura de ações reais
+
+A consulta direta ao rastreador brasileiro solicita até 1.000 registros de ações em uma única requisição, dentro do [limite documentado da brapi](https://brapi.dev/docs/acoes/list). A quantidade retornada depende da fonte; o backend opcional permanece limitado a 200 e desativado. O painel [Ações pelo mundo](https://guilhermehrcst.github.io/PxEconomy/#acoes-globais) configura 60 símbolos de bolsas reais: 16 brasileiros, 24 americanos, 10 europeus e 10 da Ásia-Pacífico, via [Market Overview do TradingView](https://www.tradingview.com/widget-docs/widgets/watchlists/market-overview/). Não armazena cotações, não converte moedas, não fornece histórico exportável ao Research Lab e não amplia a carteira de operações. Dados dos EUA, Europa e Ásia seguem a cobertura e os atrasos das bolsas; China e Xetra/SIX podem fornecer apenas fechamento. Nenhuma chave ou serviço de infraestrutura novo. A disponibilidade de cada símbolo no widget não foi confirmada por teste de rede.
+
 ## v0.8 Research Lab — análise de risco e comparação
 
 O terminal experimental acrescenta o gráfico de drawdown, comparação com linha de base 100 e métricas sobre datas coincidentes: diferença de retorno, correlação de Pearson e beta relativo ao ativo de referência. Dados insuficientes não produzem estimativas. O cabeçalho retorna ao painel principal e se adapta a telas de 320 px. Veja [metodologia e limites](docs/research/README.md).
@@ -84,7 +88,7 @@ Os caminhos dos arquivos são relativos, compatíveis com a publicação em `/Px
 
 | Área | Fonte | Implementação atual |
 | --- | --- | --- |
-| Rastreador brasileiro | [brapi — lista de ações](https://brapi.dev/docs/acoes/list) | Solicita até 200 registros com `type=stock`, ordenados por volume. Exibe preço, variação, volume, valor de mercado, setor e logo quando disponíveis. Os rankings se limitam ao recorte consultado. |
+| Rastreador brasileiro | [brapi — lista de ações](https://brapi.dev/docs/acoes/list) | Solicita até 1.000 registros em modo direto (200 via gateway opcional) com `type=stock`, ordenados por volume. Exibe preço, variação, volume, valor de mercado, setor e logo quando disponíveis. Os rankings se limitam ao recorte consultado. |
 | Simulador e gráfico principal | [brapi — cotações](https://brapi.dev/docs/acoes) | PETR4, VALE3, ITUB4 e MGLU3; preços em BRL e histórico diário solicitado para três meses. A resposta determina a quantidade de observações e a disponibilidade de OHLC. |
 | Criptomoedas | [CoinGecko](https://www.coingecko.com/en/api) | Seis moedas retornadas por ordem de valor de mercado, incluindo stablecoins; preços em USD, variação em 24 horas e amostras de preços de sete dias. Não há operações em cripto no simulador. |
 | Economia brasileira | [Banco Central — SGS](https://dadosabertos.bcb.gov.br/) | Meta Selic, série 432, em % ao ano; IPCA, série 433, em % no mês; dólar comercial de venda, série 1, em BRL. As consultas usam datas explícitas: 90 dias para Selic e dólar, 400 dias para IPCA mensal. |

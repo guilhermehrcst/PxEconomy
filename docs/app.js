@@ -5,6 +5,7 @@ import { renderFinancialChart } from './financial-chart.js';
 import { ARTICLES } from './learning.js';
 import { initWidgets } from './widgets.js';
 import { usesMarketGateway } from './gateway-client.js';
+import { b3ListLimit } from './stock-coverage.mjs';
 
 const $ = id => document.getElementById(id);
 const $$ = selector => [...document.querySelectorAll(selector)];
@@ -421,7 +422,7 @@ async function refreshAll(force=false) {
   if(state.refreshBusy||force&&Date.now()-state.refreshAt<60000)return;state.refreshBusy=true;state.refreshAt=Date.now();$('refresh-all').disabled=true;
   await Promise.allSettled([
     refreshQuotes(force),
-    loadProvider('b3',()=>fetchB3List({limit:200,force}),data=>{state.b3=data.items;renderB3();},()=>{state.b3=[];renderB3();}),
+    loadProvider('b3',()=>fetchB3List({limit:b3ListLimit(usesMarketGateway),force}),data=>{state.b3=data.items;renderB3();},()=>{state.b3=[];renderB3();}),
     loadProvider('crypto',()=>fetchCrypto({force}),data=>{state.crypto=data.items;renderCrypto();},()=>{state.crypto=[];renderCrypto();}),
     refreshMacro(force)
   ]);
