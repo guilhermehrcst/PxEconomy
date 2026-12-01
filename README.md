@@ -4,6 +4,12 @@ Um laboratório de código aberto para explorar mercados, estudar investimentos 
 
 **[Abrir o PxEconomy](https://guilhermehrcst.github.io/PxEconomy/)**
 
+## v0.12 — Fundamental Research
+
+O [painel de fundamentos](https://guilhermehrcst.github.io/PxEconomy/fundamentals/) apresenta recortes anuais consolidados, transcritos dos documentos públicos de Apple (FY2024–2026), Microsoft (FY2024–2026) e Petrobras (FY2023–2025, em USD). Identifica moeda, norma contábil, data fiscal e documento de origem. Permite explorar demonstrações de resultados, balanços, fluxos de caixa, margens, ROE, ROA, liquidez corrente e passivo sobre ativo. Múltiplos P/L, P/VP e P/S são cenários manuais a partir de um valor de mercado hipotético, não cotações. Importação local de demonstrações anuais JSON normalizadas (até 10 exercícios e 8 empresas adicionais), sem transmissão ou persistência. Ausências de dados não viram zero. Veja [contrato e metodologia](docs/fundamentals/FORMAT.md). Os dados não são atualizados automaticamente, não alimentam ordens e não usam a Alpha Vantage. A CVM e a SEC são referências de documentos, não novos conectores automáticos.
+
+Validação local: 14 testes novos e 57 anteriores do Research Lab/cobertura aprovados; Chromium offline em quatro resoluções, com seleção de períodos, indicadores, cenário, importação, rejeição de duplicatas e conteúdo tratado como texto. Suíte integral e entrega HTTP em produção ainda não verificadas. Nenhuma nova dependência ou infraestrutura.
+
 ## v0.11 — Advanced Charting
 
 O [Research Lab](https://guilhermehrcst.github.io/PxEconomy/research/) acrescenta navegação pelo histórico, zoom com janela limitada, modo Foco e desenhos ancorados em fechamentos observados: níveis horizontais, linhas de tendência e retrações de Fibonacci. Cada ativo possui até 32 desenhos em memória, com desfazer e limpar, sem persistência ou envio ao provedor. Os desenhos são anotações escolhidas pelo usuário, não sinais de negociação. Veja [metodologia, controles e validação](docs/research/ADVANCED-CHARTING.md). O motor de importação CSV, as fontes anteriores e a carteira simulada permanecem independentes; não há nova API de dados nem ativação da Alpha Vantage.
