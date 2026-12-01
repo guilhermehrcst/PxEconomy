@@ -4,6 +4,12 @@ Um laboratório de código aberto para explorar mercados, estudar investimentos 
 
 **[Abrir o PxEconomy](https://guilhermehrcst.github.io/PxEconomy/)**
 
+## v0.7 Research Lab — prévia experimental
+
+[**Abrir o Research Lab**](https://guilhermehrcst.github.io/PxEconomy/research/)
+
+Terminal independente de análise, com candles, área, linha, indicadores, comparação em base 100 e métricas de risco. O modo inicial usa séries DEMO fictícias claramente identificadas; a consulta real é opcional e reutiliza o adaptador da brapi. A carteira e a aplicação principal v0.6 não foram alteradas. Acesse pelo menu Ferramentas ou pelo endereço acima. Consulte [metodologia e limites da prévia](docs/research/README.md).
+
 ## v0.6 — Resumo visual e gráfico técnico
 
 O resumo de mercado utiliza área com fundo branco, gradiente discreto, sem grade e sem ferramentas técnicas aparentes. A cor acompanha o retorno no intervalo inicial selecionado, não necessariamente a variação diária da cotação. O botão Gráfico completo abre um espaço separado de análise com candles, linha, área e indicadores. Volume em escala sobreposta independente; MM20, MM50, Bandas de Bollinger (20, 2 desvios padrão populacionais), RSI/IFR de Wilder (14, janela plana 50) e MACD (12,26,9, EMAs inicializadas por SMA). RSI e MACD compartilham um painel inferior alternável. Não há preenchimento de períodos de aquecimento; o sinal MACD exige 34 fechamentos. Histórico diário limitado ao disponível na fonte. Carteira, infraestrutura e credenciais inalteradas.
