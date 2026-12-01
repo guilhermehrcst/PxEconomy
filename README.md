@@ -4,6 +4,12 @@ Um laboratório de código aberto para explorar mercados, estudar investimentos 
 
 **[Abrir o PxEconomy](https://guilhermehrcst.github.io/PxEconomy/)**
 
+## v0.15 — Risk Engine
+
+O [laboratório de risco](https://guilhermehrcst.github.io/PxEconomy/risk/) calcula VaR e Expected Shortfall históricos, volatilidade, drawdown, Sharpe, Sortino, matriz de correlação de até oito ativos e testes de estresse ponderados. Monte Carlo por bootstrap empírico com semente reproduzível, 1.000 ou 5.000 trajetórias e horizontes de 1, 5, 21 ou 63 intervalos observados. Alinhamento por datas comuns, pesos não negativos e caixa residual sem rendimento. Amostras insuficientes não produzem estimativas históricas de cauda; valores negativos de perda representam ganhos. O cenário presume pesos constantes e não simula a evolução da carteira real. Demonstração fictícia explícita, CSV autorizado local ou consulta voluntária ao provedor histórico existente da B3. Nenhuma alteração na carteira, nenhuma integração com Alpha Vantage ou novo serviço. Consulte [metodologia e limitações](docs/risk/README.md).
+
+Validação: 17 novos testes e 102 anteriores disponíveis localmente (119/119). Chromium offline em quatro resoluções, com falha e sucesso controlados do provedor; nenhum envio de arquivo ou substituição fictícia de dados reais. WebKit, suíte integral do repositório, entrega HTTP e dados do provedor real permanecem pendentes. Nenhuma nova dependência ou infraestrutura.
+
 ## v0.14 — Quantitative Lab
 
 O [laboratório quantitativo](https://guilhermehrcst.github.io/PxEconomy/quant/) executa backtests de um ativo com médias móveis, momentum e RSI de Wilder, exposição integral ou caixa, custos proporcionais em pontos-base e benchmark buy-and-hold na mesma janela. Sinal de um fechamento só altera a posição no fechamento da observação seguinte; o retorno intermediário pertence à posição anterior. Curvas de índice base 100, drawdown, volatilidade anualizada, excesso de retorno, exposição e registro de execuções. O módulo começa em demonstração explicitamente fictícia, aceita CSV diário autorizado pelo importador existente e consulta o provedor histórico B3 somente por ação do usuário. Falhas não usam preços fictícios como substitutos. Não é uma estratégia validada fora da amostra, nem simulação de ordens executáveis ou previsão. Nenhum acesso ao ledger, arquivo enviado ao servidor ou uso da Alpha Vantage. Consulte [metodologia e limites](docs/quant/README.md).
