@@ -1,0 +1,23 @@
+{
+  "name": "pxeconomy-market-api",
+  "main": "backend/worker.js",
+  "compatibility_date": "2026-11-30",
+  "workers_dev": true,
+  "preview_urls": false,
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "MARKET_GATEWAY",
+        "class_name": "MarketGateway"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": [
+        "MarketGateway"
+      ]
+    }
+  ]
+}

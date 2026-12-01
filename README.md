@@ -4,6 +4,10 @@ Um laboratório de código aberto para explorar mercados, estudar investimentos 
 
 **[Abrir o PxEconomy](https://guilhermehrcst.github.io/PxEconomy/)**
 
+## v0.5 — Backend opcional de dados
+
+A camada de API está preparada para Cloudflare Workers Free, com cache compartilhado e credenciais no servidor. **Ainda não está implantada ou ativada**; o site público permanece no modo direto da v0.4. Veja [guia de ativação e limites](backend/README.md). Não há dependência da Vercel.
+
 ## v0.4 — Gráficos financeiros e simulação
 
 A aplicação reúne dados públicos, gráficos financeiros interativos e uma carteira virtual de **R$ 100.000**. Funciona no navegador, com HTML, CSS e módulos JavaScript, sem etapa de build, servidor de aplicação ou credenciais de API.

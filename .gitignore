@@ -221,3 +221,11 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# JavaScript and Cloudflare local secrets/state
+node_modules/
+.wrangler/
+.dev.vars
+.dev.vars.*
+.env.*
+!.env.example

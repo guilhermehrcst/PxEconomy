@@ -8,6 +8,7 @@
  * fetchedAt records our request completion, never the market's quotation time.
  */
 import { SYMBOLS, COMPANIES, priceCents, epoch, validSymbol, usable } from './paper-core.js';
+import { usesMarketGateway, fetchMarketGateway } from './gateway-client.js';
 
 export const PAPER_SYMBOLS = SYMBOLS;
 export const isUsableQuote = usable;
@@ -127,6 +128,10 @@ export function parseB3List(payload, fetchedAt = Date.now()) {
 export function fetchB3List({ limit = 200, force = false } = {}) {
   if (!Number.isInteger(limit) || limit < 1 || limit > 2000) throw new Error('Limite de ativos inválido.');
   return cached(`b3-list:${limit}`, 5 * MINUTE, force, async () => {
+    if (usesMarketGateway) {
+      if (limit !== 200) throw new Error('O backend inicial oferece uma lista fixa de 200 ativos.');
+      return fetchMarketGateway('b3-list', fetchJSON);
+    }
     const payload = await brapiJSON(`https://brapi.dev/api/quote/list?sortBy=volume&sortOrder=desc&limit=${limit}&page=1&type=stock`);
     return parseB3List(payload, Date.now());
   });
@@ -190,6 +195,7 @@ export function parsePaperQuote(symbol, payload, receivedAt = Date.now()) {
  */
 export function fetchPaperQuotes({ force = false } = {}) {
   return cached('paper-quotes', MINUTE, force, async () => {
+    if (usesMarketGateway) return fetchMarketGateway('paper-quotes', fetchJSON);
     const payload = await brapiJSON(`https://brapi.dev/api/quote/${SYMBOLS.join(',')}?range=3mo&interval=1d`);
     const fetchedAt = Date.now();
     const items = [];
@@ -261,6 +267,7 @@ export function parseMacroSeries(payload, config, now = Date.now()) {
  */
 export function fetchMacroSeries({ force = false } = {}) {
   return cached('macro-series', 60 * MINUTE, force, async () => {
+    if (usesMarketGateway) return fetchMarketGateway('macro', fetchJSON);
     const today = brazilToday();
     const results = await Promise.allSettled(MACRO_SERIES.map(async config => {
       const url = `https://api.bcb.gov.br/dados/serie/bcdata.sgs.${config.code}/dados?formato=json&dataInicial=${sgsDate(today - config.days * DAY)}&dataFinal=${sgsDate(today)}`;
@@ -314,6 +321,7 @@ export function parseCrypto(payload, fetchedAt = Date.now()) {
 /** Six largest coins returned by the public endpoint, including stablecoins. */
 export function fetchCrypto({ force = false } = {}) {
   return cached('crypto-markets', 5 * MINUTE, force, async () => {
+    if (usesMarketGateway) return fetchMarketGateway('crypto', fetchJSON);
     const url = 'https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=6&page=1&sparkline=true&price_change_percentage=24h,7d';
     return parseCrypto(await fetchJSON(url), Date.now());
   });
