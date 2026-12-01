@@ -1,0 +1,17 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as a from '../docs/research/analytics.mjs';
+const rows = prices => prices.map((close,i)=>({day:`2026-01-${String(i+1).padStart(2,'0')}`,close}));
+const near=(actual,expected)=>assert.ok(Number.isFinite(actual)&&Math.abs(actual-expected)<1e-9,`${actual} != ${expected}`);
+test('a single common date does not support a performance comparison',()=>assert.deepEqual(a.compare(rows([100,120]),[{day:'2026-01-02',close:55}]),[]));
+test('unrepresentable normalized values fail closed rather than silently skipping a date',()=>assert.deepEqual(a.compare(rows([1e-300,1e300]),rows([10,20])),[]));
+test('drawdown curve tracks prior peaks and resets on a new high',()=>{const d=a.drawdownSeries(rows([100,120,90,108,130,117]));assert.deepEqual(d.map(p=>p.day),rows([100,120,90,108,130,117]).map(r=>r.day));[0,0,-25,-10,0,-10].forEach((v,i)=>near(d[i].value,v));});
+test('drawdown requires observations and preserves dates without padding',()=>assert.deepEqual(a.drawdownSeries([]),[]));
+test('pair metrics use the common starting and ending observations',()=>{const p=a.compare(rows([100,120,90,108]),rows([200,220,198,217.8]));const s=a.pairedMetrics(p);assert.equal(s.n,4);assert.equal(s.pairedReturns,3);near(s.returnA,8);near(s.returnB,8.9);near(s.excess,-.9);});
+test('beta and correlation reflect paired returns, not the levels of prices',()=>{const s=a.pairedMetrics(a.compare(rows([100,120,108,129.6]),rows([100,110,104.5,114.95])));near(s.beta,2);near(s.correlation,1);});
+test('negative relationship is preserved in correlation and relative beta',()=>{const s=a.pairedMetrics(a.compare(rows([100,90,94.5,85.05]),rows([100,110,104.5,114.95])));near(s.beta,-1);near(s.correlation,-1);});
+test('flat reference has no beta or correlation',()=>{const s=a.pairedMetrics(a.compare(rows([100,120,108,129.6]),rows([100,100,100,100])));assert.equal(s.beta,null);assert.equal(s.correlation,null);});
+test('a flat selected asset has beta zero but no correlation with a varying reference',()=>{const s=a.pairedMetrics(a.compare(rows([100,100,100,100]),rows([100,110,104.5,114.95])));near(s.beta,0);assert.equal(s.correlation,null);});
+test('fewer than three paired return intervals do not estimate correlation or beta',()=>{const s=a.pairedMetrics(a.compare(rows([100,120,108]),rows([100,110,104.5])));assert.equal(s.pairedReturns,2);assert.equal(s.beta,null);assert.equal(s.correlation,null);});
+test('no overlapping observations means no relative performance',()=>{const s=a.pairedMetrics([]);assert.equal(s.n,0);assert.equal(s.excess,null);assert.equal(s.beta,null);});
+test('invalid or unordered comparison points fail closed',()=>{const s=a.pairedMetrics([{day:'2026-01-02',a:100,b:100},{day:'2026-01-01',a:105,b:110}]);assert.equal(s.n,0);assert.equal(s.excess,null);});

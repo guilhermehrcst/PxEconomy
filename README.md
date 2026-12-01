@@ -4,6 +4,10 @@ Um laboratório de código aberto para explorar mercados, estudar investimentos 
 
 **[Abrir o PxEconomy](https://guilhermehrcst.github.io/PxEconomy/)**
 
+## v0.8 Research Lab — análise de risco e comparação
+
+O terminal experimental acrescenta o gráfico de drawdown, comparação com linha de base 100 e métricas sobre datas coincidentes: diferença de retorno, correlação de Pearson e beta relativo ao ativo de referência. Dados insuficientes não produzem estimativas. O cabeçalho retorna ao painel principal e se adapta a telas de 320 px. Veja [metodologia e limites](docs/research/README.md).
+
 ## v0.7 Research Lab — prévia experimental
 
 [**Abrir o Research Lab**](https://guilhermehrcst.github.io/PxEconomy/research/)
